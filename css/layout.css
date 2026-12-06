@@ -1,0 +1,354 @@
+/* ==========================================================================
+   layout.css — en-tête, plan du musée, conteneurs, pied de page
+   Mobile d'abord. Points de rupture : 480, 768, 1024, 1440 px.
+   ========================================================================== */
+
+/* --- Conteneur ------------------------------------------------------------ */
+
+.conteneur {
+  width: 100%;
+  max-width: var(--largeur-max);
+  margin-inline: auto;
+  padding-inline: var(--espace-2);
+}
+
+@media (min-width: 768px) {
+  .conteneur {
+    padding-inline: var(--espace-4);
+  }
+}
+
+/* --- En-tête -------------------------------------------------------------- */
+
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: var(--filet);
+}
+
+/* Fond flouté porté par un pseudo-élément : un backdrop-filter posé sur
+   .entete enfermerait le plan plein écran (position: fixed) dans l'en-tête. */
+.entete::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--encre); /* repli sans color-mix() */
+  background-color: color-mix(in srgb, var(--encre) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.entete__barre {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  min-height: var(--hauteur-entete);
+}
+
+.entete__buste {
+  flex-shrink: 0;
+  width: 2.25rem;
+  color: var(--or-patine);
+  cursor: default;
+  user-select: none;
+}
+
+.entete__marque {
+  margin-right: auto;
+  font-family: var(--police-gravure-sc);
+  font-size: 1.125rem;
+  line-height: 1.1;
+  color: var(--ivoire);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+}
+
+.entete__marque:hover {
+  color: var(--or-patine);
+}
+
+.entete__bouton-plan {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  min-height: 2.75rem; /* cible tactile de 44 px */
+  padding: 0 var(--espace-2);
+  background: none;
+  border: var(--filet);
+  color: var(--ivoire);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.entete__bouton-plan:hover {
+  border-color: var(--or-patine);
+  color: var(--or-patine);
+}
+
+/* --- Plan du musée (navigation) --------------------------------------------
+   Mobile : menu plein écran ouvert par le bouton « Plan du musée ».
+   Desktop (≥ 1024 px) : navigation en ligne dans l'en-tête.
+   -------------------------------------------------------------------------- */
+
+.plan-nav {
+  display: none;
+}
+
+.plan-nav--ouvert {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--espace-5) var(--espace-3);
+  background-color: var(--encre);
+  overflow-y: auto;
+  animation: fondu-entree var(--duree-fondu) ease both;
+}
+
+.plan-nav__titre {
+  margin-bottom: var(--espace-3);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--sepia);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.plan-nav__liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+}
+
+.plan-nav__lien {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espace-2);
+  padding: var(--espace-1) 0;
+  font-family: var(--police-titre);
+  font-weight: 700; /* seule graisse romaine de Playfair chargée */
+  font-size: clamp(1.5rem, 1.2rem + 2vw, 2.25rem);
+  color: var(--ivoire);
+  text-decoration: none;
+  border-bottom: var(--filet);
+}
+
+.plan-nav__lien:hover,
+.plan-nav__lien[aria-current="page"] {
+  color: var(--or-patine);
+}
+
+.plan-nav__numero {
+  min-width: 2.5rem;
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--sepia);
+}
+
+.plan-nav__fermer {
+  align-self: flex-start;
+  margin-top: var(--espace-4);
+  min-height: 2.75rem;
+  padding: 0 var(--espace-3);
+  background: none;
+  border: var(--filet);
+  font-family: var(--police-archive);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.plan-nav__fermer:hover {
+  border-color: var(--or-patine);
+  color: var(--or-patine);
+}
+
+@media (min-width: 1024px) {
+  .entete__bouton-plan,
+  .plan-nav__titre,
+  .plan-nav__fermer {
+    display: none;
+  }
+
+  .plan-nav,
+  .plan-nav--ouvert {
+    position: static;
+    display: block;
+    padding: 0;
+    background: none;
+    animation: none;
+  }
+
+  /* À 1024 px, les six liens tiennent sur une ligne (≈ 740 px, mesuré).
+     flex-wrap : sécurité si une police de repli plus large est utilisée. */
+  .plan-nav__liste {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--espace-1) var(--espace-3);
+  }
+
+  .plan-nav__lien {
+    gap: 0.35rem;
+    padding: 0;
+    font-family: var(--police-texte);
+    font-weight: 400;
+    font-size: 1rem;
+    border-bottom: 1px solid transparent;
+  }
+
+  .plan-nav__lien[aria-current="page"] {
+    border-bottom-color: var(--or-patine);
+  }
+
+  .plan-nav__numero {
+    min-width: 0;
+    font-size: 0.75rem;
+  }
+}
+
+/* --- Salle (gabarit commun aux pages de salle) ---------------------------- */
+
+.salle {
+  padding-block: var(--espace-5) var(--espace-6);
+}
+
+.salle__entete {
+  max-width: var(--largeur-texte);
+  margin-bottom: var(--espace-5);
+}
+
+.salle__numero {
+  margin-bottom: var(--espace-1);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--sepia);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.salle__titre {
+  margin-bottom: var(--espace-3);
+}
+
+.salle__introduction {
+  font-size: 1.125em;
+}
+
+.salle__appel {
+  max-width: var(--largeur-texte);
+  margin-top: var(--espace-6);
+  padding-top: var(--espace-4);
+  border-top: var(--filet);
+}
+
+/* --- Pied de page --------------------------------------------------------- */
+
+.pied {
+  padding-block: var(--espace-5);
+  border-top: var(--filet);
+  background-color: var(--charbon);
+}
+
+.pied__grille {
+  display: grid;
+  gap: var(--espace-4);
+}
+
+.pied__devise {
+  font-family: var(--police-titre);
+  font-style: italic;
+  font-size: 1.375rem;
+  color: var(--or-patine);
+}
+
+.pied__titre {
+  margin-bottom: var(--espace-1);
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  color: var(--sepia);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.pied__comptes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pied__mention {
+  margin: 0;
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 768px) {
+  .pied__grille {
+    grid-template-columns: 2fr 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* --- Hall d'entrée -------------------------------------------------------- */
+
+.hall {
+  padding-bottom: var(--espace-6);
+}
+
+.hall__accueil {
+  padding-block: var(--espace-5) var(--espace-4);
+  text-align: center;
+}
+
+.hall__surtitre {
+  margin-bottom: var(--espace-2);
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  color: var(--sepia);
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.hall__titre {
+  font-family: var(--police-gravure);
+  font-weight: 400;
+}
+
+.hall__chapeau {
+  max-width: var(--largeur-texte);
+  margin-inline: auto;
+  font-size: 1.125em;
+}
+
+.hall__billetterie {
+  padding-block: var(--espace-3) var(--espace-6);
+}
+
+.hall__plan {
+  padding-top: var(--espace-5);
+  border-top: var(--filet);
+}
+
+.hall__consigne {
+  max-width: var(--largeur-texte);
+  margin-bottom: var(--espace-4);
+}
+
+.hall__avertissement {
+  margin-top: var(--espace-5);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--sepia);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .hall__accueil {
+    padding-block: var(--espace-6) var(--espace-5);
+  }
+}

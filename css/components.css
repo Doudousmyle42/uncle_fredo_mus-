@@ -1,0 +1,611 @@
+/* ==========================================================================
+   components.css — bouton, tampon, billet, plan, cartel, filtres,
+   galerie, visionneuse (lightbox), messages d'état
+   ========================================================================== */
+
+/* --- Bouton --------------------------------------------------------------- */
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-1);
+  min-height: 2.75rem;
+  padding: 0 var(--espace-3);
+  background-color: var(--or-patine);
+  border: 1px solid var(--or-patine);
+  color: var(--encre);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  letter-spacing: 0.1em;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.bouton:hover {
+  background-color: var(--ivoire);
+  border-color: var(--ivoire);
+  color: var(--encre);
+}
+
+.bouton:disabled,
+.bouton[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* aria-disabled garde le bouton focalisable : on neutralise le survol */
+.bouton[aria-disabled="true"]:hover {
+  background-color: var(--or-patine);
+  border-color: var(--or-patine);
+}
+
+/* --- Tampon ----------------------------------------------------------------
+   À poser sur un fond clair (--papier) : le rouge cachet n'est pas assez
+   contrasté sur --encre pour être lu.
+   -------------------------------------------------------------------------- */
+
+.tampon {
+  display: inline-block;
+  padding: 0.3rem 0.7rem;
+  border: 4px double var(--rouge-cachet);
+  color: var(--rouge-cachet);
+  font-family: var(--police-archive);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+  transform: rotate(-8deg);
+}
+
+/* --- Billet d'entrée ------------------------------------------------------ */
+
+.billet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 36rem;
+  margin-inline: auto;
+  color: var(--encre-presse);
+  filter: drop-shadow(0 1rem 1.5rem var(--encre)); /* repli sans color-mix() */
+  filter: drop-shadow(0 1rem 1.5rem color-mix(in srgb, var(--encre) 80%, transparent));
+}
+
+.billet__corps,
+.billet__talon {
+  position: relative;
+  background-color: var(--papier);
+}
+
+/* Perforations latérales : pastilles couleur --encre sur les bords */
+.billet__corps::before,
+.billet__corps::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.8rem;
+  background: radial-gradient(circle at center, var(--encre) 0.28rem, transparent 0.3rem) center top / 0.8rem 1.15rem repeat-y;
+}
+
+.billet__corps::before {
+  left: -0.4rem;
+}
+
+.billet__corps::after {
+  right: -0.4rem;
+}
+
+.billet__corps {
+  padding: var(--espace-4) var(--espace-4) var(--espace-3);
+}
+
+.billet__institution {
+  margin-bottom: var(--espace-1);
+  font-family: var(--police-gravure-sc);
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+  color: var(--sepia-fonce);
+}
+
+.billet__admission {
+  margin-bottom: 0.25rem;
+  font-family: var(--police-titre);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2.25rem);
+  line-height: 1.1;
+}
+
+.billet__tarif {
+  font-family: var(--police-titre);
+  font-style: italic;
+  font-size: 1.125rem;
+}
+
+.billet__details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem var(--espace-3);
+  margin: 0;
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.billet__talon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-2);
+  padding: var(--espace-2) var(--espace-4);
+  border-top: 2px dashed var(--sepia-fonce);
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transform-origin: left top;
+  transition: transform 700ms cubic-bezier(0.3, 0.7, 0.2, 1), opacity 700ms ease;
+}
+
+.billet__talon-libelle,
+.billet__talon-numero {
+  margin: 0;
+}
+
+.billet__talon-numero {
+  font-weight: 700;
+}
+
+.billet__tampon {
+  position: absolute;
+  right: var(--espace-3);
+  bottom: var(--espace-2);
+  opacity: 0;
+  transform: rotate(-14deg) scale(1.6);
+  transition: opacity 250ms ease 350ms, transform 250ms ease-in 350ms;
+  pointer-events: none;
+}
+
+.billet--composte .billet__talon {
+  transform: translate(0.4rem, 0.9rem) rotate(4deg);
+  opacity: 0.6;
+}
+
+/* Espace libéré sous le billet pour que le talon déchiré ne masque pas le bouton */
+.billet--composte {
+  margin-bottom: var(--espace-3);
+}
+
+.billet--composte .billet__tampon {
+  opacity: 0.85;
+  transform: rotate(-14deg) scale(1);
+}
+
+@media (min-width: 480px) {
+  .billet {
+    flex-direction: row;
+  }
+
+  .billet__corps {
+    flex: 1;
+  }
+
+  .billet__corps::after {
+    display: none;
+  }
+
+  .billet__talon {
+    flex-direction: column;
+    justify-content: center;
+    width: 7.5rem;
+    padding: var(--espace-3) var(--espace-2);
+    border-top: 0;
+    border-left: 2px dashed var(--sepia-fonce);
+    text-align: center;
+  }
+
+  /* Perforations du bord droit portées par le talon sur grand écran */
+  .billet__talon::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: -0.4rem;
+    bottom: 0;
+    width: 0.8rem;
+    background: radial-gradient(circle at center, var(--encre) 0.28rem, transparent 0.3rem) center top / 0.8rem 1.15rem repeat-y;
+  }
+
+  .billet--composte .billet__talon {
+    transform: translate(1.75rem, 0.75rem) rotate(7deg);
+  }
+}
+
+/* overflow-x: clip : le talon déchiré (translaté, pivoté) ne doit pas créer
+   de défilement horizontal entre 480 et 620 px. clip, contrairement à hidden,
+   laisse le débordement vertical visible et ne crée pas de conteneur de défilement. */
+.billetterie {
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-4);
+}
+
+.billetterie__message {
+  min-height: 1.6em;
+  margin: 0;
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--or-patine);
+  text-align: center;
+}
+
+/* --- Plan du musée (cartes du Hall) --------------------------------------- */
+
+.plan {
+  display: grid;
+  gap: var(--espace-2);
+}
+
+.plan__lien {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  padding: var(--espace-3);
+  background-color: var(--charbon);
+  border: var(--filet);
+  color: var(--ivoire);
+  text-decoration: none;
+  transition: border-color 250ms ease, transform 250ms ease;
+}
+
+.plan__lien:hover {
+  color: var(--ivoire);
+  border-color: var(--or-patine);
+  transform: translateY(-3px);
+}
+
+.plan__numero {
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  color: var(--sepia);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.plan__nom {
+  font-family: var(--police-titre);
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: var(--or-patine);
+}
+
+.plan__description {
+  font-size: 1em; /* texte courant : 16 px mobile, 18 px desktop */
+}
+
+@media (min-width: 768px) {
+  .plan {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .plan__salle--vedette {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .plan {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .plan__salle--vedette {
+    grid-column: span 2;
+  }
+}
+
+/* --- Cartel (étiquette de musée) ------------------------------------------ */
+
+.cartel {
+  padding-top: 0.75rem;
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ivoire);
+}
+
+.cartel__ligne {
+  margin: 0;
+}
+
+.cartel__inventaire {
+  color: var(--sepia);
+  letter-spacing: 0.08em;
+}
+
+.cartel__titre {
+  margin: 0.15rem 0;
+  font-family: var(--police-texte);
+  font-style: italic;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+/* Déclaré après .cartel__ligne : à spécificité égale, l'ordre l'emporte */
+.cartel__reel {
+  margin-top: 0.35rem;
+  color: var(--sepia);
+}
+
+.cartel__source {
+  display: inline-block;
+  margin-top: 0.5rem;
+}
+
+/* --- Filtres par aile ----------------------------------------------------- */
+
+.filtres {
+  margin-bottom: var(--espace-2);
+}
+
+.filtres__liste {
+  display: flex;
+  gap: var(--espace-1);
+  margin-inline: calc(var(--espace-2) * -1);
+  /* Haut : 0,375rem pour ne pas rogner le contour de focus (2 px + 3 px de décalage) */
+  padding: 0.375rem var(--espace-2) var(--espace-1);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.filtres__bouton {
+  flex-shrink: 0;
+  min-height: 2.75rem;
+  padding: 0 var(--espace-2);
+  background: none;
+  border: var(--filet);
+  color: var(--ivoire);
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
+.filtres__bouton:hover {
+  border-color: var(--or-patine);
+  color: var(--or-patine);
+}
+
+.filtres__bouton[aria-pressed="true"] {
+  background-color: var(--or-patine);
+  border-color: var(--or-patine);
+  color: var(--encre);
+}
+
+.aile-description {
+  max-width: var(--largeur-texte);
+  min-height: 3.2em;
+  margin-bottom: var(--espace-4);
+  font-style: italic;
+}
+
+@media (min-width: 768px) {
+  .filtres__liste {
+    flex-wrap: wrap;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+
+/* --- Galerie et œuvre ----------------------------------------------------- */
+
+.galerie {
+  display: grid;
+  gap: var(--espace-5) var(--espace-3);
+}
+
+@media (min-width: 480px) {
+  .galerie {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .galerie {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 1440px) {
+  .galerie {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.oeuvre__declencheur {
+  display: block;
+  width: 100%;
+  padding: 0.75rem; /* passe-partout */
+  background-color: var(--charbon);
+  border: var(--filet);
+  transition: border-color 250ms ease;
+}
+
+.oeuvre__declencheur:hover {
+  border-color: var(--or-patine);
+}
+
+.oeuvre__cadre {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background-color: var(--encre);
+}
+
+.oeuvre__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms ease;
+}
+
+.oeuvre__declencheur:hover .oeuvre__image {
+  transform: scale(1.03);
+}
+
+/* Remplaçant affiché tant que la photo n'est pas fournie */
+.oeuvre__absente {
+  display: grid;
+  place-content: center;
+  gap: var(--espace-1);
+  width: 100%;
+  height: 100%;
+  padding: var(--espace-3);
+  /* Repli sans color-mix() */
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      var(--charbon) 0 0.6rem,
+      var(--sepia-fonce) 0.6rem 0.65rem
+    );
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      var(--charbon) 0 0.6rem,
+      color-mix(in srgb, var(--sepia-fonce) 35%, var(--charbon)) 0.6rem 0.65rem
+    );
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  color: var(--ivoire);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.oeuvre__absente-icone {
+  width: 2.5rem;
+  margin-inline: auto;
+  color: var(--sepia);
+}
+
+/* --- Visionneuse (lightbox) ----------------------------------------------- */
+
+.visionneuse {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: var(--espace-2);
+  background-color: var(--encre);
+  border: 0;
+}
+
+.visionneuse[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--espace-2);
+  animation: fondu-entree 300ms ease both;
+}
+
+.visionneuse::backdrop {
+  background-color: var(--encre);
+}
+
+.visionneuse__figure {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  max-width: 64rem;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.visionneuse__cadre {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.visionneuse__image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.visionneuse__cadre .oeuvre__absente {
+  width: min(100%, 24rem);
+  aspect-ratio: 4 / 5;
+  height: auto;
+}
+
+.visionneuse__cartel {
+  max-width: var(--largeur-texte);
+  border-top: var(--filet);
+  margin-top: var(--espace-2);
+}
+
+/* Fermer occupe sa propre rangée en haut : le groupe ← n/N → reste
+   réellement centré, quelle que soit la largeur de l'écran. */
+.visionneuse__barre {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.visionneuse__commandes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espace-2);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+}
+
+.visionneuse__bouton {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--espace-2);
+  background: none;
+  border: var(--filet);
+  font-family: var(--police-archive);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.visionneuse__bouton:hover {
+  border-color: var(--or-patine);
+  color: var(--or-patine);
+}
+
+@media (min-width: 768px) {
+  .visionneuse {
+    padding: var(--espace-4);
+  }
+}
+
+/* --- Messages d'état (chargement, erreur) --------------------------------- */
+
+.etat {
+  grid-column: 1 / -1;
+  max-width: var(--largeur-texte);
+  padding: var(--espace-3);
+  border: var(--filet);
+  font-family: var(--police-archive);
+  font-size: 1em;
+}
+
+.etat--erreur {
+  border-color: var(--rouge-cachet);
+  border-left-width: 4px;
+}

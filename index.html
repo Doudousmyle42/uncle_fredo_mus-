@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hall d'entrée · Les Archives de Fredo</title>
+  <meta name="description" content="Musée consacré à Fredo., l'homme qui a tout photographié avant tout le monde. Entrée gratuite, par décret.">
+  <meta name="theme-color" content="#0E0C0A">
+
+  <!-- Open Graph : [À REMPLIR : domaine définitif]. og:url et og:image exigent une URL absolue. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Les Archives de Fredo">
+  <meta property="og:title" content="Hall d'entrée · Les Archives de Fredo">
+  <meta property="og:description" content="Musée consacré à l'homme qui a tout photographié avant tout le monde. Entrée gratuite, par décret de Fredo.">
+  <meta property="og:url" content="[À REMPLIR : domaine]/">
+  <meta property="og:image" content="[À REMPLIR : domaine]/assets/img/og/hall.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Billet d'entrée des Archives de Fredo sur fond noir">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=EB+Garamond:ital,wght@0,400;1,400&family=IM+Fell+English&family=IM+Fell+English+SC&family=Playfair+Display:ital,wght@0,700;1,400&display=swap">
+
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/effects.css">
+
+  <script type="module" src="js/main.js"></script>
+</head>
+<body class="page page--hall">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="entete">
+    <div class="conteneur entete__barre">
+      <span class="entete__buste" data-buste aria-hidden="true">
+        <svg viewBox="0 0 48 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 6c6-3 14 0 15 8 1 3 0 5 2 8l-2 1c1 2 0 3-1 3 1 2-1 4-4 3-1 3-2 5-1 7" />
+          <path d="M21 6c-5 2-8 8-6 15 1 3 3 5 4 7" />
+          <path d="M18 9c2-2 4-1 5 0M16 13c2-2 4-1 5 1M15 17c2-1 4 0 4 2M22 7c2-1 4 0 5 1" />
+          <path d="M22 17c2-1 3 1 2 3s-2 2-2 0" />
+          <path d="M19 28c0 3-1 5-3 7M31 36c2 1 3 2 3 3" />
+          <path d="M8 46c1-6 6-10 10-11 4-1 9 0 12 1 6 2 10 6 10 10z" />
+          <path d="M15 38c2 3 2 6 1 8M22 37c1 3 2 6 1 9M29 38c1 3 3 5 5 8" />
+          <path d="M12 46h24v4H12zM9 50h30v5H9z" />
+          <path d="M33 10l2 2M34 14l2 1M27 24l2 1M26 27l2 1M35 41l2 2M37 44l1 1" stroke-width="0.9" />
+        </svg>
+      </span>
+      <a class="entete__marque" href="index.html">Les Archives<br>de Fredo</a>
+
+      <button class="entete__bouton-plan" type="button" aria-expanded="false" aria-controls="plan-nav" data-plan-bouton>
+        Plan du musée
+      </button>
+
+      <nav class="plan-nav" id="plan-nav" aria-label="Plan du musée" data-plan-nav>
+        <p class="plan-nav__titre">Plan du musée</p>
+        <ul class="plan-nav__liste" role="list">
+          <li><a class="plan-nav__lien" href="index.html" aria-current="page"><span class="plan-nav__numero">—</span>Hall</a></li>
+          <li><a class="plan-nav__lien" href="salles/legende.html"><span class="plan-nav__numero">I</span>La Légende</a></li>
+          <li><a class="plan-nav__lien" href="salles/presse.html"><span class="plan-nav__numero">II</span>Archives de presse</a></li>
+          <li><a class="plan-nav__lien" href="salles/collection.html"><span class="plan-nav__numero">III</span>Collection</a></li>
+          <li><a class="plan-nav__lien" href="salles/cinematheque.html"><span class="plan-nav__numero">IV</span>Cinémathèque</a></li>
+          <li><a class="plan-nav__lien" href="salles/bureau.html"><span class="plan-nav__numero">✒</span>Bureau du conservateur</a></li>
+        </ul>
+        <button class="plan-nav__fermer" type="button" data-plan-fermer>Fermer le plan</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="hall">
+    <section class="hall__accueil conteneur">
+      <p class="hall__surtitre">Musée d'histoire de la photographie · Dakar</p>
+      <h1 class="hall__titre">Les Archives de Fredo</h1>
+      <p class="hall__chapeau">
+        Le présent établissement est consacré à l'œuvre de Fredo., photographe, réalisateur,
+        et, selon toute vraisemblance, premier homme à avoir tout photographié avant tout le monde.
+      </p>
+    </section>
+
+    <section class="hall__billetterie conteneur billetterie" aria-labelledby="titre-billetterie">
+      <h2 id="titre-billetterie" class="visuellement-cache">Billetterie</h2>
+
+      <div class="billet" data-billet>
+        <div class="billet__corps">
+          <p class="billet__institution">Les Archives de Fredo</p>
+          <p class="billet__admission">Admission : 1&nbsp;visiteur</p>
+          <p class="billet__tarif">Gratuit, par décret de Fredo.</p>
+          <p class="billet__details">
+            <span>N° <span data-billet-numero>FR-000000</span></span>
+            <span data-billet-date>Date du jour</span>
+          </p>
+          <span class="tampon billet__tampon" aria-hidden="true">Entrée<br>validée</span>
+        </div>
+        <div class="billet__talon">
+          <p class="billet__talon-libelle">Contrôle</p>
+          <p class="billet__talon-numero" data-billet-numero>FR-000000</p>
+        </div>
+      </div>
+
+      <button class="bouton" type="button" data-billet-composter>Composter le billet</button>
+      <p class="billetterie__message" aria-live="polite" data-billet-message></p>
+    </section>
+
+    <section class="hall__plan conteneur" aria-labelledby="titre-plan">
+      <h2 id="titre-plan">Plan du musée</h2>
+      <p class="hall__consigne">
+        Le parcours se visite dans l'ordre chronologique. Il se visite aussi dans le désordre.
+        Le conservateur ne vous en tiendra pas rigueur.
+      </p>
+
+      <ol class="plan" role="list">
+        <li class="plan__salle" data-apparition>
+          <a class="plan__lien" href="salles/legende.html">
+            <span class="plan__numero">Salle I</span>
+            <span class="plan__nom">La Légende</span>
+            <span class="plan__description">De 1888 à nos jours. Les sources concordent.</span>
+          </a>
+        </li>
+        <li class="plan__salle" data-apparition>
+          <a class="plan__lien" href="salles/presse.html">
+            <span class="plan__numero">Salle II</span>
+            <span class="plan__nom">Archives de presse</span>
+            <span class="plan__description">Coupures d'époque, conservées sous verre.</span>
+          </a>
+        </li>
+        <li class="plan__salle" data-apparition>
+          <a class="plan__lien" href="salles/collection.html">
+            <span class="plan__numero">Salle III</span>
+            <span class="plan__nom">Collection permanente</span>
+            <span class="plan__description">Six ailes, une seule signature.</span>
+          </a>
+        </li>
+        <li class="plan__salle" data-apparition>
+          <a class="plan__lien" href="salles/cinematheque.html">
+            <span class="plan__numero">Salle IV</span>
+            <span class="plan__nom">Cinémathèque</span>
+            <span class="plan__description">Projections à la demande. Le réalisateur est présent en esprit.</span>
+          </a>
+        </li>
+        <li class="plan__salle plan__salle--vedette" data-apparition>
+          <a class="plan__lien" href="salles/bureau.html">
+            <span class="plan__numero">Administration</span>
+            <span class="plan__nom">Bureau du conservateur</span>
+            <span class="plan__description">Commandes, séances photo et correspondance. Le conservateur répond à tous les courriers.</span>
+          </a>
+        </li>
+      </ol>
+
+      <p class="hall__avertissement">
+        Il est interdit de photographier les œuvres. Sauf si vous cadrez bien.
+      </p>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied__grille">
+      <div>
+        <p class="pied__devise">Photographie, Films &amp; Good Vibes.</p>
+        <p class="pied__mention">Musée conçu et offert par Doudou.</p>
+      </div>
+      <div>
+        <p class="pied__titre">Correspondance</p>
+        <ul class="pied__comptes" data-liens-pied>
+          <li><a href="salles/bureau.html">Bureau du conservateur</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="pied__titre">Mentions</p>
+        <p class="pied__mention">© <span data-annee>2026</span> Fredo. Tous droits réservés, y compris ceux du soleil.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
