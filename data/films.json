@@ -1,0 +1,18 @@
+[
+  {
+    "titre": "[À REMPLIR : titre du film]",
+    "annee": "[À REMPLIR : année]",
+    "plateforme": "tiktok",
+    "url": "[À REMPLIR : https://www.tiktok.com/@uncle.fredtherence/video/…]",
+    "affiche": "assets/img/films/film-01.webp",
+    "synopsis": "[À REMPLIR : synopsis de deux phrases, ton conservateur]"
+  },
+  {
+    "titre": "[À REMPLIR : titre du film]",
+    "annee": "[À REMPLIR : année]",
+    "plateforme": "instagram",
+    "url": "[À REMPLIR : https://www.instagram.com/reel/…]",
+    "affiche": "assets/img/films/film-02.webp",
+    "synopsis": "[À REMPLIR : synopsis de deux phrases, ton conservateur]"
+  }
+]

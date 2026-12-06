@@ -1,0 +1,74 @@
+[
+  {
+    "id": "FR-1926-001",
+    "aile": "fredo",
+    "titre": "Autoportrait au regard assuré",
+    "date_fictive": "1926 (présumé)",
+    "date_reelle": "[À REMPLIR : année réelle de la photo]",
+    "technique": "Tirage argentique imaginaire",
+    "provenance": "Don anonyme de l'artiste lui-même",
+    "image": "assets/img/collection/fr-1926-001.webp",
+    "alt": "[À REMPLIR : description fidèle de la vraie photo]",
+    "source": "[À REMPLIR : lien du post Instagram d'origine]"
+  },
+  {
+    "id": "FR-1962-002",
+    "aile": "teranga",
+    "titre": "[À REMPLIR : titre de l'œuvre, ou « Sans titre (lieu, moment) »]",
+    "date_fictive": "1962 (présumé)",
+    "date_reelle": "[À REMPLIR : année réelle de la photo]",
+    "technique": "Épreuve sur papier baryté imaginaire",
+    "provenance": "Collection privée de l'Uncle",
+    "image": "assets/img/collection/fr-1962-002.webp",
+    "alt": "[À REMPLIR : description fidèle de la vraie photo]",
+    "source": "[À REMPLIR : lien du post Instagram d'origine]"
+  },
+  {
+    "id": "FR-1984-003",
+    "aile": "beaux-arts",
+    "titre": "[À REMPLIR : titre de l'œuvre]",
+    "date_fictive": "1984 (période monochromondiste)",
+    "date_reelle": "[À REMPLIR : année réelle de la photo]",
+    "technique": "Gélatino-bromure d'argent imaginaire",
+    "provenance": "Fonds du mouvement monochromondiste",
+    "image": "assets/img/collection/fr-1984-003.webp",
+    "alt": "[À REMPLIR : description fidèle de la vraie photo]",
+    "source": "[À REMPLIR : lien du post Instagram d'origine]"
+  },
+  {
+    "id": "FR-1957-042",
+    "aile": "dakar-diary",
+    "titre": "Sans titre (Dakar, le soir)",
+    "date_fictive": "1957 (présumé)",
+    "date_reelle": "[À REMPLIR : année réelle de la photo]",
+    "technique": "Tirage argentique imaginaire",
+    "provenance": "Don anonyme de l'artiste lui-même",
+    "image": "assets/img/collection/fr-1957-042.webp",
+    "alt": "[À REMPLIR : description fidèle de la vraie photo]",
+    "source": "[À REMPLIR : lien du post Instagram d'origine]"
+  },
+  {
+    "id": "FR-1977-004",
+    "aile": "foodax",
+    "titre": "[À REMPLIR : titre de l'œuvre, ex. « Nature morte au riz »]",
+    "date_fictive": "1977 (école FOODAX)",
+    "date_reelle": "[À REMPLIR : année réelle de la photo]",
+    "technique": "Tirage argentique imaginaire, légèrement appétissant",
+    "provenance": "Acquis à l'heure du déjeuner",
+    "image": "assets/img/collection/fr-1977-004.webp",
+    "alt": "[À REMPLIR : description fidèle de la vraie photo]",
+    "source": "[À REMPLIR : lien du post Instagram d'origine]"
+  },
+  {
+    "id": "FR-2007-005",
+    "aile": "commandes",
+    "titre": "[À REMPLIR : titre de l'œuvre]",
+    "date_fictive": "2007 (présumé)",
+    "date_reelle": "[À REMPLIR : année réelle de la photo]",
+    "technique": "Commande privée",
+    "provenance": "[À REMPLIR : client, uniquement avec son accord — sinon « Commanditaire anonyme »]",
+    "image": "assets/img/collection/fr-2007-005.webp",
+    "alt": "[À REMPLIR : description fidèle de la vraie photo]",
+    "source": "[À REMPLIR : lien du post Instagram d'origine]"
+  }
+]

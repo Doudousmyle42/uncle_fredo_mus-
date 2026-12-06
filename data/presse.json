@@ -1,0 +1,74 @@
+[
+  {
+    "journal": "Le Petit Fredonien",
+    "date": "3 juin 1926",
+    "titre": "UN HOMME SE PHOTOGRAPHIE LUI-MÊME — LES AUTORITÉS RESTENT PERPLEXES",
+    "chapeau": "Le procédé, jugé « vaniteux » par certains, « visionnaire » par d'autres, divise la profession.",
+    "corps": "Hier après-midi, un jeune homme a été aperçu tenant à bout de bras un appareil photographique tourné vers son propre visage. Interrogé par notre envoyé spécial, il s'est contenté de répondre que « personne d'autre ne le cadrait correctement ». Les experts consultés n'ont pu établir de précédent. Le tirage, d'une netteté remarquable, est actuellement conservé sous verre.",
+    "image": "assets/img/presse/1926-autoportrait.webp",
+    "alt": "[À REMPLIR : décrire le montage — suggestion : autoportrait de Fred en noir et blanc vieilli]"
+  },
+  {
+    "journal": "Le Petit Fredonien",
+    "date": "11 août 1948",
+    "titre": "UNE CHÈVRE REFUSE TOUT AUTRE PHOTOGRAPHE",
+    "chapeau": "L'animal, photographié la semaine dernière, se montre désormais intraitable.",
+    "corps": "Plusieurs photographes de passage ont tenté, sans succès, de faire poser la chèvre rendue célèbre par un portrait récent. L'animal se détourne systématiquement de l'objectif. Son propriétaire confirme qu'elle « attend quelqu'un en particulier ». Le nom de ce quelqu'un ne nous a pas été communiqué, mais tout le monde le connaît.",
+    "image": "assets/img/presse/1948-chevre.webp",
+    "alt": "[À REMPLIR : suggestion : gravure ancienne d'une chèvre, domaine public]"
+  },
+  {
+    "journal": "L'Écho du Plateau",
+    "date": "22 novembre 1957",
+    "titre": "DAKAR POSE POUR UN JEUNE PHOTOGRAPHE — LA VILLE DEMANDE UNE SECONDE PRISE",
+    "chapeau": "La lumière du soir n'avait, selon les riverains, jamais été aussi flatteuse.",
+    "corps": "De la Corniche au Plateau, les habitants ont été nombreux à remarquer un jeune homme muni d'un appareil, attendant patiemment l'heure dorée. Les clichés obtenus ont été présentés hier en petit comité. Plusieurs quartiers ont depuis officiellement demandé à figurer dans la prochaine série.",
+    "image": "assets/img/presse/1957-dakar.webp",
+    "alt": "[À REMPLIR : suggestion : photo de rue de Fred à Dakar, passée en sépia]"
+  },
+  {
+    "journal": "La Gazette de la Teranga",
+    "date": "14 mars 1962",
+    "titre": "UN JEUNE HOMME PHOTOGRAPHIE LE SOLEIL — LE SOLEIL ACCEPTE",
+    "chapeau": "Scènes de liesse sur la Corniche.",
+    "corps": "C'est une première dans l'histoire de la photographie. Hier soir, peu avant dix-neuf heures, le soleil a consenti à poser plusieurs minutes au-dessus de l'océan. Les témoins décrivent un astre « détendu » et « parfaitement à l'aise devant l'objectif ». L'auteur du cliché s'est refusé à tout commentaire, se bornant à ranger son matériel avec un sourire entendu.",
+    "image": "assets/img/presse/1962-soleil.webp",
+    "alt": "[À REMPLIR : suggestion : silhouette de Fred au coucher du soleil, en noir et blanc vieilli]"
+  },
+  {
+    "journal": "L'Écho du Plateau",
+    "date": "22 juillet 1969",
+    "titre": "PENDANT QUE LE MONDE REGARDE LA LUNE, UN PHOTOGRAPHE REGARDE LE MONDE",
+    "chapeau": "Un cadrage inattendu fait sensation dans les cercles spécialisés.",
+    "corps": "Alors que l'attention générale se portait vers le ciel, un photographe dakarois a choisi de tourner son objectif vers les spectateurs. Le résultat, une rangée de visages éclairés par l'émerveillement, est déjà qualifié de « plus intéressant que la Lune elle-même » par un critique qui a souhaité garder l'anonymat.",
+    "image": "assets/img/presse/1969-lune.webp",
+    "alt": "[À REMPLIR : suggestion : photo de Fred montrant des personnes de dos face à l'horizon]"
+  },
+  {
+    "journal": "La Gazette de la Teranga",
+    "date": "5 avril 1977",
+    "titre": "LE THIÉBOUDIENNE PLUS NET QUE LES CONVIVES",
+    "chapeau": "Naissance d'une nouvelle discipline : la photographie culinaire.",
+    "corps": "Lors d'un déjeuner familial, un photographe a demandé à l'assemblée de patienter avant de servir. Il a ensuite consacré vingt minutes au plat, sous plusieurs angles. Les convives, d'abord affamés puis admiratifs, ont reconnu que le riz n'avait jamais été aussi photogénique. La discipline a reçu le nom de FOODAX.",
+    "image": "assets/img/presse/1977-foodax.webp",
+    "alt": "[À REMPLIR : suggestion : photo culinaire de Fred, en sépia]"
+  },
+  {
+    "journal": "Le Monochrome Illustré",
+    "date": "1ᵉʳ octobre 1984",
+    "titre": "LA COULEUR EN SURSIS",
+    "chapeau": "Le mouvement monochromondiste publie son manifeste. Il tient en une phrase.",
+    "corps": "« Si cela fonctionne en couleur, cela fonctionnera mieux en noir et blanc. » Ainsi s'ouvre, et se clôt, le manifeste du mouvement monochromondiste. Son fondateur, qui en est aussi l'unique membre, n'a pas souhaité préciser le sort réservé aux autres couleurs. Les marchands de pellicule couleur se disent inquiets.",
+    "image": "assets/img/presse/1984-monochrome.webp",
+    "alt": "[À REMPLIR : suggestion : portrait serré en noir et blanc de Fred, @monochromonde]"
+  },
+  {
+    "journal": "Le Monochrome Illustré",
+    "date": "[À REMPLIR : date du vernissage]",
+    "titre": "UN MUSÉE OUVRE SES PORTES — L'INTÉRESSÉ N'ÉTAIT PAS AU COURANT",
+    "chapeau": "Les Archives de Fredo accueillent leurs premiers visiteurs.",
+    "corps": "Après des années de recherches, l'ensemble des archives consacrées à Fredo. est enfin présenté au public. Frise chronologique, coupures d'époque, collection permanente, cinémathèque : rien n'a été laissé au hasard. Le principal intéressé a été informé le jour même de l'inauguration. Selon nos informations, il a déclaré : « Yeah, I'm a creator. »",
+    "image": "assets/img/presse/vernissage.webp",
+    "alt": "[À REMPLIR : suggestion : autoportrait récent de Fred, en noir et blanc]"
+  }
+]

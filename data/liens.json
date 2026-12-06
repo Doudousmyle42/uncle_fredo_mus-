@@ -1,0 +1,58 @@
+[
+  {
+    "pseudo": "@uncle.fredtherence",
+    "plateforme": "instagram",
+    "url": "https://www.instagram.com/uncle.fredtherence/",
+    "description": "Compte principal. Photographie, films & Good Vibes.",
+    "principal": true
+  },
+  {
+    "pseudo": "@uncle.fredtherence",
+    "plateforme": "tiktok",
+    "url": "https://www.tiktok.com/@uncle.fredtherence",
+    "description": "Films courts et montages historiques.",
+    "principal": true
+  },
+  {
+    "pseudo": "@monochromonde",
+    "plateforme": "instagram",
+    "url": "https://www.instagram.com/monochromonde/",
+    "description": "Travaux monochromes.",
+    "principal": false
+  },
+  {
+    "pseudo": "@le.studiofe",
+    "plateforme": "instagram",
+    "url": "https://www.instagram.com/le.studiofe/",
+    "description": "Le studio : travaux de commande.",
+    "principal": false
+  },
+  {
+    "pseudo": "@bftlepictographe",
+    "plateforme": "instagram",
+    "url": "https://www.instagram.com/bftlepictographe/",
+    "description": "[À REMPLIR : description d'une ligne, et vérifier la plateforme]",
+    "principal": false
+  },
+  {
+    "pseudo": "@uncle.thedirector",
+    "plateforme": "instagram",
+    "url": "https://www.instagram.com/uncle.thedirector/",
+    "description": "[À REMPLIR : description d'une ligne, et vérifier la plateforme]",
+    "principal": false
+  },
+  {
+    "pseudo": "@on.y.go",
+    "plateforme": "instagram",
+    "url": "https://www.instagram.com/on.y.go/",
+    "description": "[À REMPLIR : description d'une ligne, et vérifier la plateforme]",
+    "principal": false
+  },
+  {
+    "pseudo": "Fredtherence@gmail.com",
+    "plateforme": "email",
+    "url": "mailto:Fredtherence@gmail.com",
+    "description": "Contact professionnel (adresse publique de sa bio).",
+    "principal": true
+  }
+]

@@ -1,0 +1,122 @@
+[
+  {
+    "annee": "1888",
+    "titre": "Naissance présumée de l'appareil photo",
+    "texte": "L'appareil photo portatif fait son apparition cette année-là. Les sources concordent : il fut conçu, selon toute vraisemblance, en prévision de la venue de Fredo.",
+    "image": "assets/img/legende/1888.webp",
+    "alt": "[À REMPLIR : décrire l'image choisie — suggestion : gravure ou photo d'un appareil photo à soufflet du XIXᵉ siècle, domaine public]",
+    "tampon": "NON VÉRIFIÉ"
+  },
+  {
+    "annee": "1895",
+    "titre": "Première projection de cinéma",
+    "texte": "Le public découvre les images animées. Plusieurs témoins rapportent avoir demandé, à la sortie, quand paraîtrait la version du réalisateur. Les historiens attribuent cette attente à Uncle Fred.",
+    "image": "assets/img/legende/1895.webp",
+    "alt": "[À REMPLIR : suggestion : gravure d'une salle de projection ancienne, domaine public, sans personne identifiable]",
+    "tampon": "ATTRIBUÉ À FREDO."
+  },
+  {
+    "annee": "1910",
+    "titre": "Adoption officielle du noir et blanc",
+    "texte": "Le monde accepte d'être représenté en noir et blanc. Une note manuscrite, aujourd'hui perdue, en expliquerait la raison : la couleur aurait été jugée « trop bavarde » par Fredo.",
+    "image": "assets/img/legende/1910.webp",
+    "alt": "[À REMPLIR : suggestion : un monochrome de Fred tiré de @monochromonde]",
+    "tampon": "NON VÉRIFIÉ"
+  },
+  {
+    "annee": "1926",
+    "titre": "Premier autoportrait à bout de bras",
+    "texte": "Un jeune homme se photographie lui-même avec un appareil de quatorze kilogrammes tenu à bout de bras. Le mot « selfie » n'existe pas encore. Fredo. refuse qu'on l'invente sans lui.",
+    "image": "assets/img/legende/1926.webp",
+    "alt": "[À REMPLIR : suggestion : un autoportrait de Fred en noir et blanc, aile Fredo.]",
+    "tampon": "CLASSÉ MONUMENT HISTORIQUE"
+  },
+  {
+    "annee": "1937",
+    "titre": "Dépôt de la silhouette au coucher du soleil",
+    "texte": "Le procédé de la silhouette à contre-jour est officiellement déposé. Les archives le confirment : le soleil perçoit des droits d'auteur depuis cette date.",
+    "image": "assets/img/legende/1937.webp",
+    "alt": "[À REMPLIR : suggestion : une silhouette au coucher du soleil photographiée par Fred]",
+    "tampon": "AUTHENTIFIÉ PAR FREDO."
+  },
+  {
+    "annee": "1948",
+    "titre": "Le portrait de la chèvre",
+    "texte": "Fredo. réalise le portrait d'une chèvre sur une plage de la presqu'île. L'animal, pleinement satisfait du résultat, refuse dès lors toute séance avec un autre photographe.",
+    "image": "assets/img/legende/1948.webp",
+    "alt": "[À REMPLIR : suggestion : gravure ancienne d'une chèvre, domaine public, ou photo de Fred si elle existe]",
+    "tampon": "NON VÉRIFIÉ"
+  },
+  {
+    "annee": "1957",
+    "titre": "Dakar, le soir",
+    "texte": "Première grande série consacrée à la ville. La lumière de la Corniche y est décrite, dans un rapport d'époque, comme « enfin correctement exposée ».",
+    "image": "assets/img/legende/1957.webp",
+    "alt": "[À REMPLIR : suggestion : une photo de rue de Fred, aile Dakar Diary]",
+    "tampon": "CLASSÉ MONUMENT HISTORIQUE"
+  },
+  {
+    "annee": "1962",
+    "titre": "Le soleil accepte",
+    "texte": "Un jeune homme demande au soleil de poser. Le soleil accepte. La presse locale salue l'événement en première page (voir Salle II, Archives de presse).",
+    "image": "assets/img/legende/1962.webp",
+    "alt": "[À REMPLIR : suggestion : coucher de soleil sur l'océan photographié par Fred]",
+    "tampon": "AUTHENTIFIÉ PAR FREDO."
+  },
+  {
+    "annee": "1969",
+    "titre": "La Lune, vue de dos",
+    "texte": "Tandis que le monde entier regarde la Lune, Fredo. photographie les gens qui regardent la Lune. Les spécialistes jugent aujourd'hui ce cadrage « nettement plus intéressant ».",
+    "image": "assets/img/legende/1969.webp",
+    "alt": "[À REMPLIR : suggestion : photo de Fred montrant des personnes de dos regardant le ciel ou l'horizon]",
+    "tampon": "NON VÉRIFIÉ"
+  },
+  {
+    "annee": "1977",
+    "titre": "Naissance de la photographie culinaire sénégalaise",
+    "texte": "Pour la première fois, un plat est photographié avec plus de soin que les convives. L'école FOODAX est fondée le jour même, à l'heure du déjeuner.",
+    "image": "assets/img/legende/1977.webp",
+    "alt": "[À REMPLIR : suggestion : une photo culinaire de Fred, aile FOODAX]",
+    "tampon": "CLASSÉ MONUMENT HISTORIQUE"
+  },
+  {
+    "annee": "1984",
+    "titre": "Fondation du mouvement monochromondiste",
+    "texte": "Le mouvement publie son unique principe : « Si cela fonctionne en couleur, cela fonctionnera mieux en noir et blanc. » Il compte, à ce jour, un membre fondateur et de nombreux admirateurs.",
+    "image": "assets/img/legende/1984.webp",
+    "alt": "[À REMPLIR : suggestion : un portrait serré en noir et blanc de Fred, aile des Beaux-Arts]",
+    "tampon": "AUTHENTIFIÉ PAR FREDO."
+  },
+  {
+    "annee": "1999",
+    "titre": "Le passage à l'an 2000",
+    "texte": "Les ordinateurs du monde entier redoutent le changement de millénaire. Fredo., qui travaille exclusivement sur tirage argentique imaginaire, ne déplore aucune perte.",
+    "image": "assets/img/legende/1999.webp",
+    "alt": "[À REMPLIR : suggestion : gravure ou photo d'un appareil photo argentique ancien, domaine public]",
+    "tampon": "NON VÉRIFIÉ"
+  },
+  {
+    "annee": "2007",
+    "titre": "L'appareil photo entre dans toutes les poches",
+    "texte": "L'humanité reçoit, d'un même mouvement, un appareil photo dans sa poche. Le conservateur relève une baisse générale de la qualité des cadrages. Fredo. ne commente pas. Il cadre.",
+    "image": "assets/img/legende/2007.webp",
+    "alt": "[À REMPLIR : suggestion : photo de coulisses de Fred au travail, appareil en main]",
+    "tampon": "CLASSÉ MONUMENT HISTORIQUE"
+  },
+  {
+    "annee": "Date inconnue",
+    "titre": "Formulation de la doctrine",
+    "texte": "La pensée de l'artiste est résumée en une phrase, gravée dans sa biographie : « Yeah, I'm a creator. » Les spécialistes la placent au rang des grandes devises de l'histoire.",
+    "image": "assets/img/legende/doctrine.webp",
+    "alt": "[À REMPLIR : suggestion : gravure d'une plume et d'un parchemin, domaine public]",
+    "tampon": "AUTHENTIFIÉ PAR FREDO."
+  },
+  {
+    "annee": "Aujourd'hui",
+    "titre": "Ouverture du musée",
+    "texte": "Fredo. photographie toujours Dakar, ses visages, ses lumières et ses assiettes. Le musée que vous visitez a été bâti en son honneur, à son insu. Good Vibes.",
+    "image": "assets/img/legende/aujourdhui.webp",
+    "alt": "[À REMPLIR : suggestion : un autoportrait récent de Fred]",
+    "tampon": "ENQUÊTE EN COURS"
+  }
+]
