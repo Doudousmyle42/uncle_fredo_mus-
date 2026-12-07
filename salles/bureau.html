@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bureau du conservateur · Les Archives de Fredo</title>
-  <meta name="description" content="Bureau du conservateur des Archives de Fredo : commandes, séances photo et correspondance.">
+  <meta name="description" content="Bureau du conservateur des Archives de Fredo : demandes de séance photo ou vidéo, commandes, correspondance et comptes du photographe Fredo., à Dakar.">
   <meta name="theme-color" content="#0E0C0A">
 
   <!-- Open Graph : [À REMPLIR : domaine définitif]. og:url et og:image exigent une URL absolue. -->
@@ -12,7 +12,7 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Les Archives de Fredo">
   <meta property="og:title" content="Bureau du conservateur · Les Archives de Fredo">
-  <meta property="og:description" content="Commandes, séances photo et correspondance. Le conservateur répond à tous les courriers.">
+  <meta property="og:description" content="Séances photo, films, commandes et correspondance. Le conservateur reçoit toutes les requêtes adressées à Fredo.">
   <meta property="og:url" content="[À REMPLIR : domaine]/salles/bureau.html">
   <meta property="og:image" content="[À REMPLIR : domaine]/assets/img/og/bureau.jpg">
   <meta property="og:image:width" content="1200">
@@ -32,7 +32,18 @@
   <link rel="stylesheet" href="../css/effects.css">
 
   <script type="module" src="../js/main.js"></script>
-  <!-- [À REMPLIR : module de la salle, ex. ../js/bureau.js (phase 3)] -->
+  <script type="module" src="../js/bureau.js"></script>
+  <!-- Sans JavaScript : les textes d'attente sont masqués, ainsi que le
+       formulaire tant qu'il n'a pas d'attribut action (il posterait vers
+       cette page). Les blocs <noscript> donnent l'adresse de correspondance. -->
+  <noscript>
+    <style>
+      .requete:not([action]),
+      [data-js-seulement] {
+        display: none;
+      }
+    </style>
+  </noscript>
 </head>
 <body class="page page--bureau">
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -78,25 +89,164 @@
       <p class="salle__numero">Administration</p>
       <h1 class="salle__titre">Bureau du conservateur</h1>
       <p class="salle__introduction">
-        Le conservateur reçoit ici les demandes de commandes, de séances photo
-        et la correspondance du public. Chaque courrier est lu avec la plus grande attention.
+        Le conservateur reçoit ici les demandes de séance photo ou vidéo, les commandes
+        et la correspondance du public. Chaque requête est lue avec la plus grande attention,
+        puis transmise au photographe en personne.
+      </p>
+      <p>
+        Pour une séance, une commande ou une simple question, remplissez le formulaire
+        ci-dessous. Les comptes officiels du photographe sont consignés plus bas, au registre.
       </p>
     </header>
 
-    <section class="avis" aria-labelledby="titre-avis">
-      <div class="avis__feuille">
-        <p class="avis__surtitre">Avis au public</p>
-        <h2 class="avis__titre" id="titre-avis">Bureau en cours d'installation</h2>
-        <p class="avis__texte">
-          Le mobilier n'est pas encore livré. La correspondance reste possible
-          par les comptes indiqués en pied de page.
+    <div class="bureau">
+      <section class="bureau__requete" aria-labelledby="titre-requete">
+        <h2 id="titre-requete">Formulaire de requête</h2>
+
+        <!--
+          Envoi du formulaire (voir README, « Bureau du conservateur ») :
+          data-formspree reçoit l'identifiant du formulaire Formspree, soit la
+          fin de l'adresse https://formspree.io/f/xxxxxxxx (ici « xxxxxxxx »).
+          Une fois l'identifiant connu, ajouter aussi l'attribut
+          action="https://formspree.io/f/xxxxxxxx" : il sert à l'envoi sans
+          JavaScript (POST natif vers Formspree).
+          Tant que la valeur est en attente (marqueur ci-dessous), aucun envoi n'a lieu : la
+          messagerie du visiteur s'ouvre avec la requête préremplie, adressée
+          au compte « email » de data/liens.json.
+        -->
+        <noscript>
+          <p class="requete__sans-script">
+            Votre navigateur n'exécute pas JavaScript. Le conservateur reçoit néanmoins
+            toute correspondance à l'adresse
+            <a href="mailto:Fredtherence@gmail.com">Fredtherence@gmail.com</a> :
+            précisez-y votre nom, l'objet de votre requête et, le cas échéant, la date souhaitée.
+          </p>
+        </noscript>
+
+        <form class="requete" method="post" data-requete data-formspree="[À REMPLIR : identifiant Formspree]">
+          <p class="requete__mention">Tous les champs sont obligatoires, sauf mention « facultatif ».</p>
+
+          <div class="requete__champ">
+            <label class="requete__libelle" for="requete-nom">Nom et prénom</label>
+            <input class="requete__saisie" id="requete-nom" name="nom" type="text"
+              autocomplete="name" required maxlength="120"
+              aria-describedby="requete-nom-erreur" data-champ>
+            <p class="requete__erreur" id="requete-nom-erreur"></p>
+          </div>
+
+          <div class="requete__champ">
+            <label class="requete__libelle" for="requete-email">Adresse e-mail</label>
+            <input class="requete__saisie" id="requete-email" name="email" type="email"
+              autocomplete="email" inputmode="email" spellcheck="false" required maxlength="254"
+              aria-describedby="requete-email-aide requete-email-erreur" data-champ>
+            <p class="requete__aide" id="requete-email-aide">La réponse vous sera adressée à cette adresse.</p>
+            <p class="requete__erreur" id="requete-email-erreur"></p>
+          </div>
+
+          <div class="requete__champ">
+            <label class="requete__libelle" for="requete-prestation">Objet de la requête</label>
+            <!-- [À REMPLIR : confirmer avec Fred la liste des prestations] -->
+            <select class="requete__saisie requete__saisie--liste" id="requete-prestation" name="prestation"
+              required aria-describedby="requete-prestation-aide requete-prestation-erreur" data-champ>
+              <option value="">Choisissez un type de prestation</option>
+              <option value="portrait">Portrait</option>
+              <option value="reportage">Reportage</option>
+              <option value="film-video">Film / vidéo</option>
+              <option value="commande-entreprise">Commande d'entreprise</option>
+              <option value="autre">Autre</option>
+            </select>
+            <p class="requete__aide" id="requete-prestation-aide">Le type de séance ou de travail souhaité.</p>
+            <p class="requete__erreur" id="requete-prestation-erreur"></p>
+          </div>
+
+          <div class="requete__champ">
+            <label class="requete__libelle" for="requete-date">Date souhaitée (facultatif)</label>
+            <input class="requete__saisie requete__saisie--date" id="requete-date" name="date" type="date"
+              autocomplete="off" aria-describedby="requete-date-aide requete-date-erreur" data-champ>
+            <p class="requete__aide" id="requete-date-aide">À titre indicatif, sous réserve de disponibilité.</p>
+            <p class="requete__erreur" id="requete-date-erreur"></p>
+          </div>
+
+          <div class="requete__champ">
+            <label class="requete__libelle" for="requete-message">Votre message</label>
+            <textarea class="requete__saisie requete__saisie--texte" id="requete-message" name="message"
+              rows="7" required maxlength="3000"
+              aria-describedby="requete-message-aide requete-message-erreur" data-champ></textarea>
+            <p class="requete__aide" id="requete-message-aide">Décrivez votre projet : lieu, nombre de personnes, usage prévu des images.</p>
+            <p class="requete__erreur" id="requete-message-erreur"></p>
+          </div>
+
+          <!-- Champ piège anti-robots (Formspree) : invisible, jamais rempli par un humain -->
+          <div class="requete__piege" aria-hidden="true">
+            <label for="requete-gotcha">Ne pas remplir ce champ</label>
+            <input id="requete-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="requete__envoi">
+            <button class="bouton" type="submit" data-requete-envoi>Envoyer la requête</button>
+            <p class="requete__mode" data-requete-mode></p>
+          </div>
+
+          <p class="requete__statut" role="status" data-requete-statut></p>
+
+          <p class="requete__confidentialite">
+            Vos informations servent uniquement à répondre à votre requête. Elles sont transmises
+            par courrier électronique au photographe (via le service Formspree ou, à défaut,
+            votre propre messagerie). Aucune autre donnée n'est collectée.
+          </p>
+        </form>
+      </section>
+
+      <aside class="avis bureau__coordonnees" aria-labelledby="titre-coordonnees">
+        <div class="avis__feuille">
+          <p class="avis__surtitre">Bureau du conservateur</p>
+          <h2 class="avis__titre" id="titre-coordonnees">Coordonnées</h2>
+          <dl class="coordonnees">
+            <div class="coordonnees__ligne">
+              <dt class="coordonnees__terme">Courrier électronique</dt>
+              <dd class="coordonnees__valeur" data-coordonnees-courriel>
+                <span data-js-seulement>Consultation du registre…</span>
+                <noscript><a href="mailto:Fredtherence@gmail.com">Fredtherence@gmail.com</a></noscript>
+              </dd>
+            </div>
+            <div class="coordonnees__ligne">
+              <dt class="coordonnees__terme">Ville</dt>
+              <dd class="coordonnees__valeur">Dakar, Sénégal</dd>
+            </div>
+            <!-- [À REMPLIR : téléphone professionnel, seulement si Fred souhaite le publier] -->
+            <!-- [À REMPLIR : adresse du studio, seulement si Fred souhaite la publier] -->
+            <!-- [À REMPLIR : horaires ou délai de réponse habituel, à confirmer avec Fred] -->
+          </dl>
+          <p class="tampon avis__tampon">Registre<br>des requêtes</p>
+        </div>
+      </aside>
+
+      <section class="bureau__registre registre" aria-labelledby="titre-registre">
+        <h2 id="titre-registre">Registre des comptes</h2>
+        <p class="registre__introduction">
+          Le registre consigne les comptes officiels du photographe. Les comptes principaux
+          figurent en tête ; les liens s'ouvrent dans un nouvel onglet.
         </p>
-        <p class="tampon avis__tampon">Fermé pour<br>réaménagement</p>
-      </div>
-      <p class="avis__actions">
-        <a class="bouton" href="../index.html#titre-plan">Retour au plan du musée</a>
+        <ul class="registre__liste" role="list" data-registre>
+          <li class="etat" data-js-seulement>Le conservateur ouvre le registre…</li>
+        </ul>
+        <noscript>
+          <p class="etat">
+            Le registre s'affiche avec JavaScript. Pour toute correspondance, l'adresse du
+            bureau figure dans les coordonnées.
+          </p>
+        </noscript>
+      </section>
+    </div>
+
+    <aside class="salle__appel" aria-labelledby="titre-suite">
+      <h2 id="titre-suite">Poursuivre la visite</h2>
+      <p>
+        Avant de rédiger votre requête, la Collection permanente présente les travaux du
+        photographe, classés par aile.
       </p>
-    </section>
+      <a class="bouton" href="collection.html">Collection permanente</a>
+    </aside>
   </main>
 
   <footer class="pied">

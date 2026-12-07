@@ -1,7 +1,8 @@
 /* ==========================================================================
    components.css — bouton, tampon, billet, plan, cartel, filtres,
    galerie, visionneuse (lightbox), messages d'état, avis au public, frise,
-   coupures de presse, visionneuse de presse et bobines de la cinémathèque
+   coupures de presse, visionneuse de presse, bobines de la cinémathèque,
+   formulaire de requête, coordonnées et registre des comptes (Bureau)
    ========================================================================== */
 
 /* --- Bouton --------------------------------------------------------------- */
@@ -1892,5 +1893,324 @@ html:has(.presse) {
 
   .bobine__restauration {
     margin-inline: var(--espace-3);
+  }
+}
+
+/* --- Bureau du conservateur ------------------------------------------------
+   Mobile : une colonne (formulaire, coordonnées, registre).
+   Desktop (≥ 1024 px) : formulaire à gauche, feuille de coordonnées à
+   droite, registre sur toute la largeur en dessous.
+
+   <div class="bureau">
+     <section class="bureau__requete"><form class="requete">…</form></section>
+     <aside class="avis bureau__coordonnees">…<dl class="coordonnees">…</dl></aside>
+     <section class="bureau__registre registre">
+       <ul class="registre__liste" data-registre>
+         <li class="registre__entree registre__entree--principal">…</li>
+       </ul>
+     </section>
+   </div>
+   -------------------------------------------------------------------------- */
+
+.bureau {
+  display: grid;
+  gap: var(--espace-5);
+}
+
+.bureau__requete {
+  max-width: var(--largeur-texte);
+}
+
+.bureau__coordonnees .avis__titre {
+  margin-bottom: var(--espace-3);
+}
+
+@media (min-width: 1024px) {
+  .bureau {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: var(--espace-5);
+    align-items: start;
+  }
+
+  .bureau__registre {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- Formulaire de requête ------------------------------------------------- */
+
+.requete {
+  display: grid;
+  gap: var(--espace-3);
+  /* Calendrier et listes natives en thème sombre */
+  color-scheme: dark;
+}
+
+.requete__sans-script {
+  max-width: var(--largeur-texte);
+  padding: var(--espace-2) var(--espace-3);
+  border: var(--filet);
+  border-left: 4px solid var(--or-patine);
+  background-color: var(--charbon);
+}
+
+.requete__mention {
+  margin: 0;
+  font-family: var(--police-archive);
+  font-size: 1rem;
+}
+
+.requete__champ {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.requete__libelle {
+  font-family: var(--police-archive);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--or-patine);
+}
+
+/* 16 px minimum : en dessous, iOS zoome sur le champ au focus */
+.requete__saisie {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--charbon);
+  border: 1px solid var(--sepia);
+  border-radius: 0;
+  color: var(--ivoire);
+  font-family: var(--police-texte);
+  font-size: 1rem;
+  line-height: 1.6;
+  transition: border-color 200ms ease;
+}
+
+.requete__saisie:hover {
+  border-color: var(--or-patine);
+}
+
+/* :focus-within couvre le bouton calendrier interne du champ date (Chrome),
+   qui reçoit le focus sans que le champ soit :focus-visible */
+.requete__saisie:focus-visible,
+.requete__saisie--date:focus-within {
+  border-color: var(--or-patine);
+  outline: 2px solid var(--or-patine);
+  outline-offset: 2px;
+}
+
+.requete__saisie[aria-invalid="true"] {
+  border-color: var(--rouge-cachet);
+  border-left-width: 4px;
+}
+
+.requete__saisie--liste {
+  cursor: pointer;
+}
+
+/* iOS réduit un champ date vide à la hauteur de sa bordure */
+.requete__saisie--date {
+  min-width: 12rem;
+  max-width: 16rem;
+}
+
+.requete__saisie--texte {
+  min-height: 10rem;
+  resize: vertical;
+}
+
+.requete__aide {
+  margin: 0;
+  font-size: 1rem;
+}
+
+/* L'erreur n'est affichée qu'une fois remplie par bureau.js */
+.requete__erreur {
+  margin: 0;
+  padding-left: var(--espace-1);
+  border-left: 4px solid var(--rouge-cachet);
+  font-family: var(--police-archive);
+  font-size: 1rem;
+  color: var(--ivoire);
+}
+
+.requete__erreur:empty {
+  display: none;
+}
+
+/* Champ piège anti-robots (_gotcha) : hors de la page et de l'arbre d'accessibilité */
+.requete__piege {
+  display: none;
+}
+
+.requete__envoi {
+  display: grid;
+  gap: var(--espace-1);
+}
+
+.requete__envoi .bouton {
+  width: 100%;
+}
+
+.requete__mode {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.requete__mode:empty,
+.requete__statut:empty {
+  display: none;
+}
+
+.requete__statut {
+  margin: 0;
+  padding: var(--espace-2) var(--espace-3);
+  border: var(--filet);
+  border-left-width: 4px;
+  background-color: var(--charbon);
+  font-family: var(--police-archive);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.requete__statut--attente {
+  border-left-color: var(--sepia);
+}
+
+.requete__statut--succes {
+  border-left-color: var(--or-patine);
+}
+
+.requete__statut--echec {
+  border-left-color: var(--rouge-cachet);
+}
+
+.requete__confidentialite {
+  margin: 0;
+  padding-top: var(--espace-2);
+  border-top: var(--filet);
+  font-size: 1rem;
+}
+
+@media (min-width: 480px) {
+  .requete__envoi {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--espace-3);
+  }
+
+  .requete__envoi .bouton {
+    width: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .requete__saisie {
+    font-size: 1.125rem;
+  }
+}
+
+/* --- Coordonnées (feuille de papier) --------------------------------------- */
+
+.coordonnees {
+  display: grid;
+  gap: var(--espace-2);
+  margin: 0;
+}
+
+.coordonnees__terme {
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--sepia-fonce);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.coordonnees__valeur {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Lien sur --papier : --or-patine n'y est pas lisible */
+.coordonnees__valeur a {
+  color: var(--encre-presse);
+}
+
+.coordonnees__valeur a:hover {
+  color: var(--rouge-cachet);
+}
+
+.coordonnees__valeur a:focus-visible {
+  outline-color: var(--encre-presse);
+}
+
+/* --- Registre des comptes -------------------------------------------------- */
+
+.registre__introduction {
+  max-width: var(--largeur-texte);
+}
+
+.registre__liste {
+  display: grid;
+  gap: var(--espace-3);
+  margin-top: var(--espace-4);
+}
+
+.registre__entree {
+  padding: var(--espace-3);
+  border: var(--filet);
+  background-color: var(--charbon);
+}
+
+.registre__entree--principal {
+  border: 1px solid var(--or-patine);
+  outline: 1px solid var(--or-patine);
+  outline-offset: -0.375rem; /* double filet, comme un cadre précieux */
+}
+
+.registre__entree > p {
+  margin: 0;
+}
+
+.registre__distinction,
+.registre__plateforme {
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.registre__distinction {
+  margin-bottom: 0.25rem;
+  color: var(--or-patine);
+}
+
+.registre__pseudo {
+  margin-block: 0.25rem 0.5rem;
+  font-family: var(--police-titre);
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.registre__lien {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding-block: 0.4rem;
+}
+
+.registre__entree--principal .registre__pseudo {
+  font-size: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .registre__liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1440px) {
+  .registre__liste {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

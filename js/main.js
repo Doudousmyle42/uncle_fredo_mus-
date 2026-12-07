@@ -8,8 +8,13 @@ import { loadData, isPending, isSafeUrl } from "./data.js";
 const DESKTOP_QUERY = "(min-width: 1024px)";
 // Valeur de secours si --duree-fondu (base.css) est illisible
 const DEFAULT_FADE_DURATION = 400;
-// Libellés affichés dans le pied de page
-const PLATFORM_NAMES = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" };
+// Libellés des plateformes (pied de page, registre du Bureau)
+const PLATFORM_NAMES = {
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  email: "Courrier électronique",
+};
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const scrollLocks = new Set();
@@ -203,27 +208,75 @@ function initPageTransitions() {
   });
 }
 
-/* --- Pied de page --------------------------------------------------------- */
+/* --- Comptes (data/liens.json) -------------------------------------------- */
 
-function platformLabel(platform) {
+let linksRequest = null;
+
+/**
+ * Charge data/liens.json une seule fois par page : le pied de page et le
+ * Bureau du conservateur partagent la même requête.
+ * @returns {Promise<object[]>}
+ */
+export function loadLinks() {
+  linksRequest ??= loadData("liens").then((links) => {
+    if (!Array.isArray(links)) {
+      throw new Error("liens.json : un tableau de comptes est attendu");
+    }
+
+    return links;
+  });
+
+  return linksRequest;
+}
+
+/**
+ * Indique si un compte de liens.json peut être affiché : pseudo renseigné,
+ * URL fournie et sûre (https: ou mailto:).
+ * @param {object} link
+ * @returns {boolean}
+ */
+export function isUsableLink(link) {
+  return Boolean(link) && !isPending(link.pseudo) && !isPending(link.url) && isSafeUrl(link.url);
+}
+
+/**
+ * Libellé lisible d'une plateforme (« instagram » devient « Instagram »).
+ * @param {string} platform
+ * @returns {string}
+ */
+export function platformLabel(platform) {
   return PLATFORM_NAMES[platform] ?? platform;
 }
 
-function buildFooterItem(link) {
-  const item = document.createElement("li");
+/**
+ * Crée le lien vers un compte. Les comptes externes s'ouvrent dans un nouvel
+ * onglet (rel="noopener") ; l'adresse e-mail reste un simple mailto:.
+ * @param {object} link entrée de liens.json, déjà validée par isUsableLink
+ * @param {string} text texte visible du lien
+ * @returns {HTMLAnchorElement}
+ */
+export function createAccountAnchor(link, text) {
   const anchor = document.createElement("a");
-  const isMail = link.plateforme === "email";
-
-  item.dataset.lienGenere = "";
   anchor.href = link.url.trim();
-  anchor.textContent = isMail ? link.pseudo : `${link.pseudo} · ${platformLabel(link.plateforme)}`;
+  anchor.textContent = text;
 
-  if (!isMail) {
+  if (link.plateforme !== "email") {
     anchor.target = "_blank";
     anchor.rel = "noopener";
   }
 
-  item.append(anchor);
+  return anchor;
+}
+
+/* --- Pied de page --------------------------------------------------------- */
+
+function buildFooterItem(link) {
+  const item = document.createElement("li");
+  const isMail = link.plateforme === "email";
+  const text = isMail ? link.pseudo : `${link.pseudo} · ${platformLabel(link.plateforme)}`;
+
+  item.dataset.lienGenere = "";
+  item.append(createAccountAnchor(link, text));
   return item;
 }
 
@@ -235,10 +288,8 @@ async function renderFooterLinks() {
   }
 
   try {
-    const links = await loadData("liens");
-    const items = links
-      .filter((link) => link.principal && !isPending(link.url) && isSafeUrl(link.url))
-      .map(buildFooterItem);
+    const links = await loadLinks();
+    const items = links.filter((link) => link.principal && isUsableLink(link)).map(buildFooterItem);
 
     // Le lien « Bureau du conservateur » écrit dans le HTML est conservé ;
     // les comptes générés lors d'un appel précédent sont remplacés.

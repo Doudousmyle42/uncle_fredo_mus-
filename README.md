@@ -37,12 +37,12 @@ npx serve
 │   ├── presse.html         Salle II — Archives de presse
 │   ├── collection.html     Salle III — Collection permanente
 │   ├── cinematheque.html   Salle IV — Cinémathèque
-│   ├── bureau.html         Bureau du conservateur (en travaux)
+│   ├── bureau.html         Bureau du conservateur (contact, requêtes, comptes)
 │   └── reserve.html        Réserve, salle secrète non liée (en travaux, noindex)
 ├── css/
 │   ├── base.css            reset, variables (palette, polices), typographie
 │   ├── layout.css          en-tête, plan du musée, pied de page, gabarit de salle
-│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis, frise, coupures, bobines
+│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis, frise, coupures, bobines, bureau
 │   └── effects.css         grain, vignettage, fondus, animations
 ├── js/
 │   ├── main.js             commun à toutes les pages (plan, fondus, pied de page, billet)
@@ -50,7 +50,8 @@ npx serve
 │   ├── legende.js          frise chronologique de la Salle I
 │   ├── presse.js           coupures de presse et lecture en grand de la Salle II
 │   ├── collection.js       filtres par aile, galerie, visionneuse
-│   └── cinematheque.js     bobines et projection à la demande de la Salle IV
+│   ├── cinematheque.js     bobines et projection à la demande de la Salle IV
+│   └── bureau.js           formulaire de requête, registre des comptes, coordonnées
 ├── data/
 │   ├── legende.json        entrées de la frise
 │   ├── presse.json         coupures de presse
@@ -249,9 +250,104 @@ guillemets doubles, virgule entre deux objets, pas de virgule après le dernier.
 
 ### Un compte ou un contact (`data/liens.json`)
 
-Champs : `pseudo`, `plateforme`, `url`, `description`, `principal` (`true` pour
-l'afficher dans le pied de page). Seuls les liens `https://` et `mailto:` sont
-affichés.
+```json
+{
+  "pseudo": "@nouveau.compte",
+  "plateforme": "instagram",
+  "url": "https://www.instagram.com/nouveau.compte/",
+  "description": "Une ligne, ton conservateur.",
+  "principal": false
+}
+```
+
+- `plateforme` : `instagram`, `tiktok`, `youtube` (libellés connus) ou tout
+  autre mot, affiché tel quel. `email` est réservé à l'adresse de contact.
+- `url` : `https://` ou `mailto:` uniquement ; tout autre lien est ignoré
+  (la console le signale). Tant que `pseudo` ou `url` contient
+  `[À REMPLIR`, le compte n'est affiché nulle part.
+- `description` : tant qu'elle contient `[À REMPLIR`, elle n'est pas affichée.
+- `principal` : `true` affiche le compte dans le pied de page de toutes les
+  pages et le place en tête du registre du Bureau, encadré d'un double filet.
+- **Ordre** : celui du fichier, comptes principaux d'abord dans le registre.
+- Le premier compte `"plateforme": "email"` (avec `"url": "mailto:…"`)
+  fournit l'adresse des Coordonnées du Bureau et le destinataire du repli
+  par messagerie du formulaire. Il n'apparaît pas dans le registre.
+- Liens externes : nouvel onglet, `rel="noopener"` (comme le pied de page
+  et la cinémathèque).
+
+## Bureau du conservateur (formulaire de contact)
+
+Le formulaire de `salles/bureau.html` envoie les requêtes par
+[Formspree](https://formspree.io) (offre gratuite), sans serveur à maintenir.
+
+### Renseigner l'identifiant Formspree
+
+1. Créer un compte Formspree avec l'adresse qui doit **recevoir** les
+   requêtes, puis un nouveau formulaire.
+2. Formspree fournit une adresse de la forme `https://formspree.io/f/xpwzabcd` :
+   l'identifiant est la dernière partie (`xpwzabcd`).
+3. Dans `salles/bureau.html`, remplacer la valeur de l'attribut
+   `data-formspree` du `<form class="requete">` :
+
+   ```html
+   <form class="requete" method="post" data-requete data-formspree="xpwzabcd">
+   ```
+
+4. Ajouter aussi l'attribut `action` avec l'adresse complète, pour que le
+   formulaire fonctionne sans JavaScript (envoi natif en `POST`, Formspree
+   affiche alors sa propre page de confirmation) :
+
+   ```html
+   <form class="requete" method="post" action="https://formspree.io/f/xpwzabcd"
+     data-requete data-formspree="xpwzabcd">
+   ```
+
+   Avec JavaScript, `bureau.js` pose la même `action` à partir de
+   `data-formspree` et envoie la requête sans quitter la page. Sans
+   JavaScript, un formulaire **sans** `action` est masqué (il posterait vers
+   `bureau.html`, refusé en 405 par GitHub Pages) : voir « Sans JavaScript ».
+5. Envoyer une requête de test depuis le site en ligne et la confirmer dans
+   l'e-mail de vérification de Formspree (première soumission uniquement).
+
+### Fonctionnement
+
+- **Identifiant renseigné** : envoi en `POST` (`fetch`, en-tête
+  `Accept: application/json`) vers `https://formspree.io/f/<identifiant>`.
+  États affichés : « en cours d'acheminement », succès (formulaire vidé) ou
+  échec ; un échec (refus, réseau, délai de 15 s) propose un lien `mailto:`
+  prérempli avec la requête, la saisie est conservée.
+- **Identifiant en attente** (`[À REMPLIR`) ou mal formé (lettres et
+  chiffres attendus) : aucun envoi réseau. À la validation, la messagerie du
+  visiteur s'ouvre avec l'objet et le corps préremplis, adressés au compte
+  `email` de `liens.json` ; un lien `mailto:` et l'adresse en clair restent
+  affichés si aucune messagerie ne s'ouvre. Sans compte `email`, le
+  formulaire renvoie vers le registre des comptes.
+- Champs envoyés : `nom`, `email`, `prestation`, `date` (facultative),
+  `message`, plus `_subject` (objet de l'e-mail reçu) et `_gotcha` (piège
+  anti-robots de Formspree, invisible : s'il est rempli, rien n'est envoyé).
+- Aucune donnée n'est placée dans une URL `http(s)`, aucun traceur.
+- Validation : contraintes HTML (`required`, `type="email"`, date non
+  passée, longueurs maximales) ; les messages d'erreur sont écrits sous
+  chaque champ et reliés par `aria-describedby`, le statut d'envoi est
+  annoncé par une région `role="status"`.
+- **Sans JavaScript** : un bloc `<noscript>` donne l'adresse e-mail publique
+  (écrite en dur dans `bureau.html`, à tenir identique au compte `email` de
+  `liens.json`), dans le formulaire et dans les Coordonnées. Le formulaire
+  reste affiché seulement s'il porte un attribut `action` (étape 4).
+- **Messagerie** : le lien `mailto:` est plafonné à 1 800 caractères encodés
+  (Outlook et Windows refusent les liens plus longs). L'objet reprend au plus
+  40 caractères du nom. Nom, adresse de réponse, prestation et date sont
+  placés en tête du corps ; au-delà du plafond, le message est abrégé, suivi
+  de « [...] Message abrégé : merci de compléter avant l'envoi. ». Si les
+  seules métadonnées dépassent encore (nom et adresse très longs), le corps
+  est abandonné : la messagerie s'ouvre avec l'objet seul. Le visiteur est
+  averti dans les deux cas. Les moitiés d'émoji isolées sont remplacées par
+  « � » avant l'encodage. En cas d'erreur imprévue, le statut affiche
+  l'échec et un lien `mailto:` simple : l'envoi ne reste jamais bloqué.
+- Types de prestation : modifier les `<option>` du `<select name="prestation">`.
+- Téléphone, adresse du studio, horaires : emplacements prévus en
+  commentaire `[À REMPLIR : …]` dans le bloc « Coordonnées », à ne remplir
+  qu'avec l'accord de Fred.
 
 ## Convention d'images
 
@@ -290,9 +386,8 @@ console du navigateur (le titre de l'œuvre sert d'`alt` en attendant).
 
 ## Ajouter une salle
 
-Le Bureau et la Réserve existent déjà en version « en
-travaux » : pour les ouvrir, remplacer le bloc `<section class="avis">` par le
-contenu réel. Pour créer une salle entièrement nouvelle :
+La Réserve existe déjà en version « en travaux » : pour l'ouvrir, remplacer
+le bloc `<section class="avis">` par le contenu réel. Pour créer une salle entièrement nouvelle :
 
 1. Copier une page de `salles/` (ou le gabarit ci-dessous, en recopiant le
    `<svg>` du buste) sous le nouveau nom (minuscules, sans accent).
@@ -315,7 +410,7 @@ contenu réel. Pour créer une salle entièrement nouvelle :
 
 ### Gabarit commenté
 
-Structure identique à une salle « en travaux » (ex. `salles/bureau.html`) : seuls
+Structure identique à une salle « en travaux » (ex. `salles/reserve.html`) : seuls
 les textes sont remplacés par des indications, le `<svg>` du buste est abrégé
 et des commentaires sont ajoutés. Depuis
 `salles/`, tous les chemins vers la racine commencent par `../`. L'en-tête, le
