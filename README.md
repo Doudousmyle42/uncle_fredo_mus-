@@ -38,11 +38,11 @@ npx serve
 │   ├── collection.html     Salle III — Collection permanente
 │   ├── cinematheque.html   Salle IV — Cinémathèque
 │   ├── bureau.html         Bureau du conservateur (contact, requêtes, comptes)
-│   └── reserve.html        Réserve, salle secrète non liée (en travaux, noindex)
+│   └── reserve.html        Réserve, salle secrète non liée (noindex, voir « La Réserve »)
 ├── css/
 │   ├── base.css            reset, variables (palette, polices), typographie
 │   ├── layout.css          en-tête, plan du musée, pied de page, gabarit de salle
-│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis, frise, coupures, bobines, bureau
+│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis, frise, coupures, bobines, bureau, réserve, lettre
 │   └── effects.css         grain, vignettage, fondus, animations
 ├── js/
 │   ├── main.js             commun à toutes les pages (plan, fondus, pied de page, billet)
@@ -50,13 +50,17 @@ npx serve
 │   ├── legende.js          frise chronologique de la Salle I
 │   ├── presse.js           coupures de presse et lecture en grand de la Salle II
 │   ├── collection.js       filtres par aile, galerie, visionneuse
-│   ├── cinematheque.js     bobines et projection à la demande de la Salle IV
+│   ├── oeuvres.js          cartel et image d'une œuvre (Collection, Réserve)
+│   ├── cinematheque.js     chargement des bobines de la Salle IV, ancre partagée
+│   ├── bobines.js          bobines et projection à la demande (Cinémathèque, Réserve)
+│   ├── reserve.js          bêtisier, coulisses, pièces déclassées et lettre de la Réserve
 │   └── bureau.js           formulaire de requête, registre des comptes, coordonnées
 ├── data/
 │   ├── legende.json        entrées de la frise
 │   ├── presse.json         coupures de presse
 │   ├── collection.json     œuvres de la collection permanente
 │   ├── films.json          films de la cinémathèque
+│   ├── reserve.json        pièces de la Réserve et message de Doudou
 │   └── liens.json          comptes et contact (pied de page, bureau)
 └── assets/
     ├── icons/              icônes style gravure (SVG)
@@ -65,6 +69,7 @@ npx serve
     │   ├── presse/         montages et coupures
     │   ├── legende/        images de la frise
     │   ├── films/          affiches des films
+    │   ├── reserve/        affiches du bêtisier, photos de coulisses et photos ratées
     │   └── og/             images de partage 1200 × 630, une par page
     └── textures/           vide (voir « Notes »)
 ```
@@ -349,6 +354,131 @@ Le formulaire de `salles/bureau.html` envoie les requêtes par
   commentaire `[À REMPLIR : …]` dans le bloc « Coordonnées », à ne remplir
   qu'avec l'accord de Fred.
 
+## La Réserve (`data/reserve.json`)
+
+Salle secrète, « interdite au public » : `salles/reserve.html`, sans lien
+dans la navigation, `noindex`. Adresse à partager :
+`salles/reserve.html`. Tout son contenu vient de `data/reserve.json`, un
+objet à quatre rubriques :
+
+```json
+{
+  "betisier": [ … ],
+  "coulisses": [ … ],
+  "ratees": [ … ],
+  "message": { … }
+}
+```
+
+Une rubrique absente ou mal formée est affichée vide (« Aucune pièce n'est
+inventoriée sur cette étagère ») et signalée dans la console : le reste de la
+salle s'affiche quand même. Si le fichier entier est illisible, la salle
+affiche le message d'erreur commun des archives.
+
+### Étagère A — Bêtisier (`betisier`)
+
+Même modèle qu'un film de `films.json` (voir « Un film ») : mêmes
+plateformes, même projection au clic (aucune requête vers TikTok, Instagram
+ou YouTube avant le clic), même affiche, une seule bobine projetée à la fois.
+
+```json
+{
+  "titre": "Titre de la prise ratée",
+  "annee": "2025",
+  "plateforme": "tiktok",
+  "url": "https://www.tiktok.com/@uncle.fredtherence/video/1234567890123456789",
+  "affiche": "assets/img/reserve/betisier-01.webp",
+  "alt": "Description fidèle de l'image d'affiche",
+  "synopsis": "Deux phrases, ton conservateur."
+}
+```
+
+- Cote affichée : `RES-B-01`, `RES-B-02`… dans l'ordre du fichier.
+- Ancre : tirée du nom de l'affiche, préfixe `betisier-` (non doublé) :
+  `betisier-01.webp` donne `salles/reserve.html#betisier-01`.
+
+### Étagère B — Coulisses (`coulisses`) et étagère C — Pièces déclassées (`ratees`)
+
+Même modèle qu'une œuvre de `collection.json` (voir « Une œuvre »), sans
+`aile`, avec quelques champs propres :
+
+```json
+{
+  "id": "RES-C-01",
+  "titre": "Le réalisateur dirigeant la lumière",
+  "auteur": "Nom de la personne qui a pris la photo",
+  "date_fictive": "1931 (présumé)",
+  "date_reelle": "2025",
+  "technique": "Document de tournage",
+  "provenance": "Archives de plateau, non inventoriées",
+  "image": "assets/img/reserve/res-c-01.webp",
+  "alt": "Description fidèle de la vraie photo"
+}
+```
+
+- `id` : numéro d'inventaire affiché sur le cartel (`RES-C-…` pour les
+  coulisses, `RES-R-…` pour les pièces déclassées). Il donne aussi l'ancre :
+  `RES-C-01` donne `salles/reserve.html#piece-res-c-01`. Sans `id`, le
+  numéro est calculé d'après la position (`RES-C-01`, `RES-C-02`…).
+- `auteur` (facultatif) : auteur de la photo. Sans lui, le cartel indique
+  « Photographe de plateau non identifié » (coulisses) ou « Fredo. »
+  (pièces déclassées). Ne jamais inventer un nom réel.
+- `dimensions` (facultatif) : ajouté à la ligne de technique.
+- Pièces déclassées seulement : `verdict` (texte du tampon, par défaut
+  « Pièce déclassée ») et `motif` (une phrase, ton conservateur, par défaut
+  « Restauration jugée inutile par le comité. »), affichés sur une fiche de
+  déclassement sous le cartel.
+
+```json
+{
+  "id": "RES-R-01",
+  "titre": "Sans titre (le doigt devant l'objectif)",
+  "date_fictive": "1949 (présumé)",
+  "date_reelle": "2024",
+  "technique": "Tirage argentique imaginaire",
+  "dimensions": "13 × 18 cm",
+  "provenance": "Retirée des collections sur décision du comité",
+  "image": "assets/img/reserve/res-r-01.webp",
+  "alt": "Description fidèle de la vraie photo",
+  "verdict": "Pièce déclassée",
+  "motif": "Le comité a voté le déclassement à l'unanimité moins une voix."
+}
+```
+
+Images : même convention que la Collection (voir « Convention d'images »),
+dans `assets/img/reserve/` (`res-c-01-800.webp` et `res-c-01-1600.webp`).
+Tant que le fichier manque, la pièce affiche « Pièce en cours d'inventaire ».
+Les photos s'affichent dans leur passe-partout, sans visionneuse plein écran.
+
+### Coffre — Message de Doudou (`message`)
+
+C'est **ici** que Doudou écrit son message personnel à Fred :
+
+```json
+"message": {
+  "texte": [
+    "Premier paragraphe.",
+    "Deuxième paragraphe.\nUne ligne simple reste une ligne simple."
+  ],
+  "signature": "Doudou",
+  "date": "Dakar, le 24 décembre 2026"
+}
+```
+
+- `texte` : un tableau de paragraphes (ou une seule chaîne, paragraphes
+  séparés par une ligne vide). `\n` force un retour à la ligne.
+- `signature` et `date` : texte libre, alignés à droite sous le message.
+  Laissés à `[À REMPLIR`, ils ne s'affichent pas.
+- Les paragraphes encore marqués `[À REMPLIR` ne sont jamais affichés, les
+  autres le sont. Si aucun n'est rempli, la lettre affiche « Le contenu de ce
+  pli est en cours de transcription… ». La console signale tout paragraphe en
+  attente.
+- Le texte est affiché tel quel (pas de HTML). Ancre de partage :
+  `salles/reserve.html#lettre`.
+
+La console liste, pour chaque étagère et pour la lettre, les champs encore
+marqués `[À REMPLIR`.
+
 ## Convention d'images
 
 Le champ `"image"` indique un nom de base ; le site charge deux variantes WebP
@@ -386,8 +516,9 @@ console du navigateur (le titre de l'œuvre sert d'`alt` en attendant).
 
 ## Ajouter une salle
 
-La Réserve existe déjà en version « en travaux » : pour l'ouvrir, remplacer
-le bloc `<section class="avis">` par le contenu réel. Pour créer une salle entièrement nouvelle :
+Une salle peut d'abord être publiée « en travaux » (bloc `<section class="avis">`,
+voir le gabarit ci-dessous), puis ce bloc est remplacé par le contenu réel.
+Pour créer une salle entièrement nouvelle :
 
 1. Copier une page de `salles/` (ou le gabarit ci-dessous, en recopiant le
    `<svg>` du buste) sous le nouveau nom (minuscules, sans accent).
@@ -410,7 +541,7 @@ le bloc `<section class="avis">` par le contenu réel. Pour créer une salle ent
 
 ### Gabarit commenté
 
-Structure identique à une salle « en travaux » (ex. `salles/reserve.html`) : seuls
+Structure d'une salle « en travaux » (bloc `.avis` en attendant le contenu) : seuls
 les textes sont remplacés par des indications, le `<svg>` du buste est abrégé
 et des commentaires sont ajoutés. Depuis
 `salles/`, tous les chemins vers la racine commencent par `../`. L'en-tête, le
@@ -587,6 +718,11 @@ Limites connues :
   `noindex`. Ses déclencheurs cachés (5 clics sur le buste, « FREDO » au
   clavier) arrivent en phase 4 ; en attendant, elle n'est accessible que par
   son adresse directe.
+- `data/reserve.json`, `js/reserve.js`, `js/bobines.js` et `js/oeuvres.js`
+  ne figurent pas dans l'arborescence du cahier des charges (`CLAUDE.md`
+  §3.4) : ils ont été ajoutés pour la Réserve (contenu modifiable sans
+  toucher au code) et pour partager la projection et le cartel sans les
+  dupliquer.
 - Tous les effets en mouvement sont coupés quand le visiteur a activé
   « Réduire les animations » dans son système.
 - `CLAUDE.md` (cahier des charges) et `COLLECTE.md` (documents de travail) sont

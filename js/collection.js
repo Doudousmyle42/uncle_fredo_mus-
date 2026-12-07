@@ -2,8 +2,9 @@
 // L'aile sélectionnée est reflétée dans l'URL (?aile=foodax) pour que chaque
 // aile puisse être partagée seule.
 
-import { loadData, imageVariants, isPending, isSafeUrl, LOADING_ERROR } from "./data.js";
+import { loadData, isPending, LOADING_ERROR } from "./data.js";
 import { revealOnScroll, stopRevealing, setScrollLock, createModal } from "./main.js";
+import { buildCartel, buildImage, workTitle, GALLERY_SIZES } from "./oeuvres.js";
 
 const WINGS = [
   {
@@ -47,13 +48,6 @@ const DEFAULT_WING = "toutes";
 // Vignettes visibles dès le chargement : ni apparition au défilement, ni lazy
 const ABOVE_FOLD = 4;
 const EAGER_IMAGES = 2;
-const ICON_MISSING = `
-  <svg class="oeuvre__absente-icone" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-    <rect x="3" y="9" width="42" height="28" rx="2" />
-    <path d="M16 9l3-6h10l3 6" />
-    <circle cx="24" cy="23" r="8" />
-    <path d="M4 4l40 34" />
-  </svg>`;
 
 const state = {
   works: [],
@@ -64,19 +58,6 @@ const state = {
 };
 
 /* --- Utilitaires ---------------------------------------------------------- */
-
-function textOr(value, fallback) {
-  return isPending(value) ? fallback : value;
-}
-
-function workTitle(work) {
-  return textOr(work.titre, `Œuvre N° ${work.id}`);
-}
-
-/** Texte alternatif ; à défaut, le titre (ou le numéro) plutôt qu'un alt vide. */
-function workAlt(work) {
-  return textOr(work.alt, workTitle(work));
-}
 
 function warnMissingAlts(works) {
   const missing = works.filter((work) => isPending(work.alt)).map((work) => work.id);
@@ -101,92 +82,6 @@ function writeWingToUrl(key) {
   }
 
   window.history.replaceState({}, "", url);
-}
-
-/* --- Cartel --------------------------------------------------------------- */
-
-function techniqueLine(work) {
-  const technique = textOr(work.technique, "Technique non documentée");
-  return isPending(work.dimensions) ? technique : `${technique}, ${work.dimensions}`;
-}
-
-function buildSourceLink(url) {
-  const link = document.createElement("a");
-  link.className = "cartel__source";
-  link.href = url.trim();
-  link.target = "_blank";
-  link.rel = "noopener";
-  link.textContent = "Voir l'original sur Instagram";
-  return link;
-}
-
-function buildCartel(work, { withSource = false } = {}) {
-  const cartel = document.createDocumentFragment();
-  const lines = [
-    ["cartel__inventaire", `N° INV. ${work.id}`],
-    ["cartel__titre", `« ${textOr(work.titre, "Sans titre (attribution en cours)")} »`],
-    ["cartel__auteur", `Fredo. — ${textOr(work.date_fictive, "date inconnue")}`],
-    ["cartel__technique", techniqueLine(work)],
-    ["cartel__provenance", `${textOr(work.provenance, "Provenance à établir")}.`],
-  ];
-
-  if (!isPending(work.date_reelle)) {
-    lines.push(["cartel__reel", `Prise de vue réelle : ${work.date_reelle}`]);
-  }
-
-  lines.forEach(([modifier, text]) => {
-    const line = document.createElement("p");
-    line.className = `cartel__ligne ${modifier}`;
-    line.textContent = text;
-    cartel.append(line);
-  });
-
-  if (withSource && !isPending(work.source) && isSafeUrl(work.source)) {
-    cartel.append(buildSourceLink(work.source));
-  }
-
-  return cartel;
-}
-
-/* --- Image ou remplaçant -------------------------------------------------- */
-
-function buildMissing(label) {
-  const missing = document.createElement("div");
-  const hidden = document.createElement("span");
-  const text = document.createElement("span");
-
-  missing.className = "oeuvre__absente";
-  missing.innerHTML = ICON_MISSING;
-  hidden.className = "visuellement-cache";
-  hidden.textContent = `${label}. `;
-  text.append("Œuvre en cours ", document.createElement("br"), "de restauration");
-  missing.append(hidden, text);
-  return missing;
-}
-
-function buildImage(work, { sizes, eager = false, priority = false, className }) {
-  if (isPending(work.image)) {
-    return buildMissing(workAlt(work));
-  }
-
-  const { src, srcset } = imageVariants(work.image);
-  const image = document.createElement("img");
-  image.className = className;
-  image.src = src;
-  image.srcset = srcset;
-  image.sizes = sizes;
-  image.alt = workAlt(work);
-  image.decoding = "async";
-  image.loading = eager ? "eager" : "lazy";
-
-  if (priority) {
-    image.fetchPriority = "high";
-  }
-
-  // Photo pas encore déposée dans /assets : on affiche le remplaçant
-  image.addEventListener("error", () => image.replaceWith(buildMissing(workAlt(work))), { once: true });
-
-  return image;
 }
 
 /* --- Filtres -------------------------------------------------------------- */
@@ -255,7 +150,7 @@ function buildGalleryItem(work, index) {
   frame.className = "oeuvre__cadre";
   frame.append(buildImage(work, {
     className: "oeuvre__image",
-    sizes: "(min-width: 1440px) 22vw, (min-width: 1024px) 30vw, (min-width: 480px) 46vw, 92vw",
+    sizes: GALLERY_SIZES,
     eager: index < EAGER_IMAGES,
     priority: index === 0,
   }));

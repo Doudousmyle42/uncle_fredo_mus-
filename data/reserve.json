@@ -1,0 +1,81 @@
+{
+  "betisier": [
+    {
+      "titre": "[À REMPLIR : titre de la prise ratée, ton conservateur]",
+      "annee": "[À REMPLIR : année]",
+      "plateforme": "tiktok",
+      "url": "[À REMPLIR : https://www.tiktok.com/@uncle.fredtherence/video/…]",
+      "affiche": "assets/img/reserve/betisier-01.webp",
+      "alt": "[À REMPLIR : description fidèle de l'image d'affiche]",
+      "synopsis": "[À REMPLIR : deux phrases, ton conservateur]"
+    },
+    {
+      "titre": "[À REMPLIR : titre de la prise ratée, ton conservateur]",
+      "annee": "[À REMPLIR : année]",
+      "plateforme": "instagram",
+      "url": "[À REMPLIR : https://www.instagram.com/reel/…]",
+      "affiche": "assets/img/reserve/betisier-02.webp",
+      "alt": "[À REMPLIR : description fidèle de l'image d'affiche]",
+      "synopsis": "[À REMPLIR : deux phrases, ton conservateur]"
+    }
+  ],
+  "coulisses": [
+    {
+      "id": "RES-C-01",
+      "titre": "[À REMPLIR : titre du document, ex. « Le réalisateur dirigeant la lumière »]",
+      "auteur": "[À REMPLIR : auteur de la photo de coulisses]",
+      "date_fictive": "[À REMPLIR : date fictive, ex. « 1931 (présumé) »]",
+      "date_reelle": "[À REMPLIR : année réelle de la photo]",
+      "technique": "Document de tournage",
+      "provenance": "Archives de plateau, non inventoriées",
+      "image": "assets/img/reserve/res-c-01.webp",
+      "alt": "[À REMPLIR : description fidèle de la vraie photo]"
+    },
+    {
+      "id": "RES-C-02",
+      "titre": "[À REMPLIR : titre du document]",
+      "auteur": "[À REMPLIR : auteur de la photo de coulisses]",
+      "date_fictive": "[À REMPLIR : date fictive]",
+      "date_reelle": "[À REMPLIR : année réelle de la photo]",
+      "technique": "Document de séance",
+      "provenance": "Archives de plateau, non inventoriées",
+      "image": "assets/img/reserve/res-c-02.webp",
+      "alt": "[À REMPLIR : description fidèle de la vraie photo]"
+    }
+  ],
+  "ratees": [
+    {
+      "id": "RES-R-01",
+      "titre": "[À REMPLIR : titre de la photo ratée, ex. « Sans titre (le doigt devant l'objectif) »]",
+      "date_fictive": "[À REMPLIR : date fictive]",
+      "date_reelle": "[À REMPLIR : année réelle de la photo]",
+      "technique": "Tirage argentique imaginaire",
+      "dimensions": "[À REMPLIR : dimensions fictives, ex. « 13 × 18 cm »]",
+      "provenance": "Retirée des collections sur décision du comité",
+      "image": "assets/img/reserve/res-r-01.webp",
+      "alt": "[À REMPLIR : description fidèle de la vraie photo]",
+      "verdict": "Pièce déclassée",
+      "motif": "[À REMPLIR : motif du déclassement, ton conservateur]"
+    },
+    {
+      "id": "RES-R-02",
+      "titre": "[À REMPLIR : titre de la photo ratée]",
+      "date_fictive": "[À REMPLIR : date fictive]",
+      "date_reelle": "[À REMPLIR : année réelle de la photo]",
+      "technique": "Tirage argentique imaginaire",
+      "dimensions": "[À REMPLIR : dimensions fictives]",
+      "provenance": "Retirée des collections sur décision du comité",
+      "image": "assets/img/reserve/res-r-02.webp",
+      "alt": "[À REMPLIR : description fidèle de la vraie photo]",
+      "verdict": "Pièce déclassée",
+      "motif": "[À REMPLIR : motif du déclassement, ton conservateur]"
+    }
+  ],
+  "message": {
+    "texte": [
+      "[À REMPLIR : message personnel de Doudou à Fred]"
+    ],
+    "signature": "[À REMPLIR : signature de Doudou]",
+    "date": "[À REMPLIR : date et lieu, ex. « Dakar, le … »]"
+  }
+}

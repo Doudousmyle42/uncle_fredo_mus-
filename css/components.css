@@ -1487,12 +1487,12 @@ html:has(.presse) {
    </ol>
    -------------------------------------------------------------------------- */
 
-/* cinematheque.js compense lui-même le décalage quand un écran sans affiche
+/* bobines.js compense lui-même le décalage quand un écran sans affiche
    se replie ou qu'une projection Instagram s'arrête (même principe que les
    Salles I et II). L'ancrage de défilement natif est donc coupé pour toute
    la page, sinon il s'ajouterait à cette compensation. Classe posée en dur
-   sur <html> (salles/cinematheque.html), sans :has() ni JavaScript : valable
-   aussi sur Firefox ESR 115. */
+   sur <html> (salles/cinematheque.html et salles/reserve.html), sans :has()
+   ni JavaScript : valable aussi sur Firefox ESR 115. */
 .defilement-manuel {
   overflow-anchor: none;
 }
@@ -2228,5 +2228,282 @@ html:has(.presse) {
 @media (min-width: 1440px) {
   .registre__liste {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --- Réserve (salle secrète) -----------------------------------------------
+   Page non liée (salles/reserve.html, noindex), remplie par reserve.js depuis
+   data/reserve.json. Elle réutilise les composants des autres salles :
+   bobines de la Cinémathèque (bêtisier), .galerie, .oeuvre et .cartel de la
+   Collection (coulisses, pièces déclassées). Ce bloc n'ajoute que :
+   - .scelle : bandeau « Confidentiel » de l'en-tête, sur --papier (le rouge
+     cachet n'est pas lisible sur --encre) ;
+   - .reserve__… : étagères, passe-partout sans visionneuse, cible d'ancre ;
+   - .declassement : fiche de déclassement d'une photo ratée ;
+   - .cartel__ancre : lien direct vers une pièce ;
+   - .lettre : message de Doudou, document d'archive sur --papier (titre en
+     IM Fell, texte en EB Garamond, signature en Playfair italique).
+   Les rotations sont statiques (aucun mouvement) et posées sur des éléments
+   intérieurs : .apparition--visible (effects.css) remet transform à none sur
+   les éléments révélés au défilement.
+
+   <header class="salle__entete">… <div class="scelle">…</div></header>
+   <section class="reserve__section">
+     <p class="reserve__etagere">Étagère B</p> <h2>…</h2>
+     <ul class="galerie" data-coulisses>
+       <li class="reserve__element">
+         <figure class="oeuvre reserve__piece" id="piece-res-c-01">
+           <div class="reserve__passe-partout"><div class="oeuvre__cadre">…</div></div>
+           <figcaption class="cartel">… <div class="declassement">…</div>
+             <a class="cartel__ancre">…</a></figcaption>
+         </figure>
+       </li>
+     </ul>
+   </section>
+   <article class="lettre" id="lettre">…</article>
+   -------------------------------------------------------------------------- */
+
+.scelle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-2) var(--espace-3);
+  margin-top: var(--espace-3);
+  padding: var(--espace-3);
+  background-color: var(--papier);
+  border: 1px solid var(--sepia);
+  outline: 1px solid var(--sepia);
+  outline-offset: -0.375rem; /* double filet, façon scellé */
+  color: var(--encre-presse);
+}
+
+/* Le tampon porte le message principal : taille de texte courant */
+.scelle__tampon {
+  flex-shrink: 0;
+  margin: 0 0 0 var(--espace-1);
+  font-size: 1rem;
+}
+
+.scelle__texte {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-family: var(--police-archive);
+  font-size: 1rem;
+}
+
+/* --- Étagères ------------------------------------------------------------- */
+
+.reserve__section + .reserve__section {
+  margin-top: var(--espace-6);
+  padding-top: var(--espace-5);
+  border-top: var(--filet);
+}
+
+.reserve__etagere {
+  margin-bottom: var(--espace-1);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--sepia); /* libellé court, ≈ 5:1 sur --encre */
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.reserve__introduction {
+  max-width: var(--largeur-texte);
+  margin-bottom: var(--espace-4);
+}
+
+/* Passe-partout de la Collection, sans bouton : pas de visionneuse ici */
+.reserve__passe-partout {
+  padding: 0.75rem;
+  background-color: var(--charbon);
+  border: var(--filet);
+}
+
+/* Pièces déclassées « accrochées de travers » : inclinaison statique,
+   alternée, sur le passe-partout (et non sur l'élément révélé) */
+.reserve__galerie--declassee .reserve__passe-partout {
+  transform: rotate(-1deg);
+}
+
+.reserve__galerie--declassee .reserve__element:nth-child(even) .reserve__passe-partout {
+  transform: rotate(1.2deg);
+}
+
+.reserve__piece {
+  scroll-margin-top: var(--espace-2);
+}
+
+/* Pièce ouverte depuis un lien partagé (#piece-…) : classe --cible posée par
+   reserve.js à l'arrivée, :target ensuite (lien direct). Règles séparées :
+   sans :has(), toute la liste de sélecteurs serait ignorée. */
+.reserve__element--cible {
+  outline: 2px solid var(--or-patine);
+  outline-offset: 0.5rem;
+}
+
+.reserve__element:has(> .reserve__piece:target) {
+  outline: 2px solid var(--or-patine);
+  outline-offset: 0.5rem;
+}
+
+/* --- Fiche de déclassement (photo ratée) ---------------------------------- */
+
+.declassement {
+  margin-top: var(--espace-2);
+  padding: var(--espace-2);
+  background-color: var(--papier);
+  border: 1px solid var(--sepia);
+  color: var(--encre-presse);
+}
+
+.declassement__tampon {
+  margin: 0 0 var(--espace-2) 0.25rem;
+  font-size: 1rem;
+}
+
+.declassement__motif {
+  margin: 0;
+  font-family: var(--police-texte);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* --- Lien direct dans un cartel ------------------------------------------- */
+
+.cartel__ancre {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* --- Lettre (message de Doudou) ------------------------------------------- */
+
+.lettre {
+  max-width: var(--largeur-texte);
+  padding: var(--espace-4) var(--espace-3) var(--espace-3);
+  background-color: var(--papier);
+  border: 1px solid var(--sepia);
+  color: var(--encre-presse);
+  box-shadow: 0 1rem 1.5rem var(--encre);
+  scroll-margin-top: var(--espace-2);
+}
+
+.lettre__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--espace-2);
+  margin-bottom: var(--espace-3);
+  padding-bottom: var(--espace-2);
+  border-bottom: 1px solid var(--sepia);
+}
+
+.lettre__cote {
+  margin: 0 0 0.25rem;
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--sepia-fonce); /* ≈ 6:1 sur --papier */
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.lettre__titre {
+  margin: 0;
+  font-family: var(--police-gravure);
+  font-weight: 400;
+  color: var(--encre-presse);
+}
+
+.lettre__tampon {
+  flex-shrink: 0;
+  margin: var(--espace-1) var(--espace-1) 0 0;
+  font-size: 1rem;
+}
+
+/* Texte courant : EB Garamond (CLAUDE.md §4.2) ; IM Fell est réservée au titre */
+.lettre__corps {
+  font-family: var(--police-texte);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+/* Retours à la ligne simples conservés (salutation, post-scriptum) */
+.lettre__paragraphe {
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.lettre__attente {
+  font-family: var(--police-archive);
+  font-size: 1rem;
+}
+
+.lettre__pied {
+  margin-top: var(--espace-3);
+  text-align: right;
+}
+
+.lettre__signature {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.5rem;
+  overflow-wrap: break-word;
+}
+
+.lettre__date {
+  margin: 0;
+  font-family: var(--police-archive);
+  font-size: 1rem;
+}
+
+.lettre__lien {
+  margin: var(--espace-3) 0 0;
+  padding-top: var(--espace-1);
+  border-top: 1px solid var(--sepia);
+}
+
+/* Lien sur --papier : --or-patine n'y est pas lisible */
+.lettre__ancre {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--encre-presse);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.lettre__ancre:hover {
+  color: var(--rouge-cachet);
+}
+
+.lettre__ancre:focus-visible {
+  outline-color: var(--encre-presse);
+}
+
+/* Lettre ouverte depuis un lien partagé (#lettre) */
+.lettre--cible,
+.lettre:target {
+  outline: 2px solid var(--or-patine);
+  outline-offset: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .lettre {
+    padding: var(--espace-5) var(--espace-5) var(--espace-4);
+  }
+
+  .lettre__corps {
+    font-size: 1.25rem;
   }
 }

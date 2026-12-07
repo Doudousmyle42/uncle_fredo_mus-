@@ -4,7 +4,7 @@
 // Chaque coupure porte un identifiant ancrable (#coupure-1962-soleil) pour
 // être partagée seule, et une inclinaison stable, dérivée de son titre.
 
-import { loadData, imageVariants, isPending, LOADING_ERROR } from "./data.js";
+import { loadData, imageVariants, isPending, slugify, uniqueIds, LOADING_ERROR } from "./data.js";
 import { revealOnScroll, setScrollLock, jumpBy, scrollUnderHeader, createModal } from "./main.js";
 
 // Largeur réelle de l'image (voir .presse et .coupure dans components.css) :
@@ -87,16 +87,6 @@ function hasImage(clipping) {
   return typeof clipping.image === "string" && clipping.image.trim() !== "";
 }
 
-/** « 14 mars 1962 » → « 14-mars-1962 », « L'Écho » → « l-echo ». */
-function slugify(value) {
-  return value
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
 /**
  * Hachage FNV-1a (32 bits) : même texte, même nombre, à chaque visite.
  * @param {string} text
@@ -162,26 +152,6 @@ function idSource(clipping) {
 
   const date = isPending(clipping.date) ? "sans-date" : clipping.date;
   return slugify(`${date} ${clippingJournal(clipping)}`) || "sans-titre";
-}
-
-/**
- * Identifiants uniques : une deuxième « coupure-1962-soleil » reçoit « -2 »,
- * ou le premier suffixe libre si « coupure-1962-soleil-2 » existe déjà.
- */
-function buildIds(clippings) {
-  const used = new Set();
-
-  return clippings.map((clipping) => {
-    const base = `coupure-${idSource(clipping)}`;
-    let id = base;
-
-    for (let count = 2; used.has(id); count += 1) {
-      id = `${base}-${count}`;
-    }
-
-    used.add(id);
-    return id;
-  });
 }
 
 /* --- Date ----------------------------------------------------------------- */
@@ -604,7 +574,8 @@ async function initPress() {
   }
 
   warnMissingAlts(state.clippings);
-  state.ids = buildIds(state.clippings);
+  // Une deuxième « coupure-1962-soleil » reçoit « -2 », ou le premier suffixe libre
+  state.ids = uniqueIds(state.clippings.map((clipping) => `coupure-${idSource(clipping)}`));
   const items = renderWall(wall);
   initViewer();
   await scrollToRequestedClipping(wall);

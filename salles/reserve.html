@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="defilement-manuel">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Réserve · Les Archives de Fredo</title>
-  <meta name="description" content="Réserve des Archives de Fredo. Accès interdit au public.">
+  <title>Réserve interdite au public · Les Archives de Fredo</title>
+  <meta name="description" content="Réserve des Archives de Fredo : bêtisier, coulisses et pièces déclassées. Accès réservé au personnel du musée.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0E0C0A">
 
@@ -12,8 +12,8 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Les Archives de Fredo">
-  <meta property="og:title" content="Réserve · Les Archives de Fredo">
-  <meta property="og:description" content="Réserve interdite au public. Accès réservé au personnel du musée.">
+  <meta property="og:title" content="Réserve interdite au public · Les Archives de Fredo">
+  <meta property="og:description" content="Bêtisier, coulisses et pièces déclassées. Ces documents ne figurent dans aucun catalogue. Accès réservé au personnel du musée.">
   <meta property="og:url" content="[À REMPLIR : domaine]/salles/reserve.html">
   <meta property="og:image" content="[À REMPLIR : domaine]/assets/img/og/reserve.jpg">
   <meta property="og:image:width" content="1200">
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="../css/effects.css">
 
   <script type="module" src="../js/main.js"></script>
-  <!-- [À REMPLIR : module de la salle, ex. ../js/reserve.js (phase 3)] -->
+  <script type="module" src="../js/reserve.js"></script>
 </head>
 <body class="page page--reserve">
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -76,30 +76,107 @@
 
   <main id="contenu" class="salle salle--reserve conteneur">
     <header class="salle__entete">
-      <p class="salle__numero">Accès restreint</p>
+      <p class="salle__numero">Réserve · Accès restreint</p>
       <h1 class="salle__titre">Réserve interdite au public</h1>
       <p class="salle__introduction">
-        L'accès à cette pièce est réservé au personnel du musée.
+        Vous vous trouvez dans la réserve du musée. Les pièces conservées ici n'ont pas
+        vocation à être exposées : elles sont tenues à l'écart du public pour des raisons
+        que le comité scientifique préfère ne pas détailler.
       </p>
+      <p>
+        Le conservateur vous saurait gré de ne rien toucher, de ne rien photographier et,
+        dans la mesure du possible, de ne rien raconter.
+      </p>
+      <div class="scelle">
+        <p class="tampon scelle__tampon">Confidentiel</p>
+        <p class="scelle__texte">
+          Réserve — accès restreint au personnel du musée. Les documents ci-dessous ne
+          figurent dans aucun catalogue.
+        </p>
+      </div>
     </header>
 
-    <!-- [À REMPLIR : contenu de la réserve (bêtisier, coulisses, photos ratées assumées)
-         et message personnel de Doudou à Fred — phase 3] -->
-
-    <section class="avis" aria-labelledby="titre-avis">
-      <div class="avis__feuille">
-        <p class="avis__surtitre">Note de service</p>
-        <h2 class="avis__titre" id="titre-avis">Inventaire en cours</h2>
-        <p class="avis__texte">
-          Les pièces de la réserve sont en cours d'inventaire. Le personnel du musée
-          vous prie de refermer la porte en sortant.
-        </p>
-        <p class="tampon avis__tampon">Fermé pour<br>réaménagement</p>
-      </div>
-      <p class="avis__actions">
-        <a class="bouton" href="../index.html#titre-plan">Retour au plan du musée</a>
+    <section class="reserve__section" aria-labelledby="titre-betisier">
+      <p class="reserve__etagere">Étagère A</p>
+      <h2 id="titre-betisier">Bêtisier</h2>
+      <p class="reserve__introduction">
+        Prises écartées au montage et faux départs. Le réalisateur en conteste l'existence ;
+        la réserve les conserve néanmoins, par principe.
       </p>
+      <p class="cinematheque__note">
+        Note de la salle : la projection fait appel au service de la plateforme d'origine
+        (TikTok, Instagram ou YouTube). Rien ne lui est transmis avant que vous ne lanciez
+        une bobine.
+      </p>
+      <ol class="cinematheque" role="list" aria-label="Bobines du bêtisier" data-betisier>
+        <li class="etat">Le projectionniste cherche les bobines au fond de la réserve…</li>
+      </ol>
     </section>
+
+    <section class="reserve__section" aria-labelledby="titre-coulisses">
+      <p class="reserve__etagere">Étagère B</p>
+      <h2 id="titre-coulisses">Coulisses</h2>
+      <p class="reserve__introduction">
+        Documents de tournage et de séance. Ils attestent que les œuvres de la collection
+        n'ont pas surgi seules : un homme se tenait derrière l'appareil, et parfois devant.
+      </p>
+      <ul class="galerie" role="list" aria-label="Documents de coulisses" data-coulisses>
+        <li class="etat">Le conservateur dépoussière les documents…</li>
+      </ul>
+    </section>
+
+    <section class="reserve__section" aria-labelledby="titre-ratees">
+      <p class="reserve__etagere">Étagère C</p>
+      <h2 id="titre-ratees">Pièces déclassées</h2>
+      <p class="reserve__introduction">
+        Photographies retirées des collections après examen. Le comité scientifique les a
+        jugées indignes d'exposition. Le règlement interdisant toute destruction, elles
+        demeurent ici, accrochées de travers.
+      </p>
+      <ul class="galerie reserve__galerie--declassee" role="list" aria-label="Photographies déclassées" data-ratees>
+        <li class="etat">Le comité délibère encore…</li>
+      </ul>
+    </section>
+
+    <section class="reserve__section" aria-labelledby="titre-correspondance">
+      <p class="reserve__etagere">Coffre</p>
+      <h2 id="titre-correspondance">Correspondance privée</h2>
+      <p class="reserve__introduction">
+        Un pli a été déposé dans la réserve à l'attention de l'artiste par Doudou, qui a
+        conçu et offert ce musée. Le conservateur l'a enregistré sans le lire,
+        conformément au règlement.
+      </p>
+      <!-- id="lettre" (ancre de partage) est posé par reserve.js une fois la lettre remplie -->
+      <article class="lettre" aria-labelledby="titre-lettre" data-lettre>
+        <header class="lettre__entete">
+          <div>
+            <p class="lettre__cote">Pièce RES-L-01 · Pli personnel</p>
+            <h3 class="lettre__titre" id="titre-lettre">À l'attention de Fredo.</h3>
+          </div>
+          <p class="tampon lettre__tampon">Personnel</p>
+        </header>
+        <!-- Le texte, la signature et la date viennent de data/reserve.json (rubrique "message") -->
+        <div class="lettre__corps" data-lettre-corps>
+          <p class="lettre__attente">Le pli est en cours d'ouverture…</p>
+        </div>
+        <footer class="lettre__pied" data-lettre-pied hidden>
+          <p class="lettre__signature" data-lettre-signature></p>
+          <p class="lettre__date" data-lettre-date></p>
+        </footer>
+        <p class="lettre__lien">
+          <a class="lettre__ancre" href="#lettre">Lien direct<span class="visuellement-cache"> vers ce pli</span></a>
+        </p>
+      </article>
+    </section>
+
+    <aside class="salle__appel" aria-labelledby="titre-sortie">
+      <h2 id="titre-sortie">Quitter la réserve</h2>
+      <p>
+        Le personnel du musée vous prie de refermer la porte en sortant. Les pièces
+        exposées au public vous attendent dans les salles.
+      </p>
+      <a class="bouton" href="../index.html#titre-plan">Retour au plan du musée</a>
+    </aside>
   </main>
 
   <footer class="pied">

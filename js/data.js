@@ -71,6 +71,43 @@ export function isPending(value) {
 }
 
 /**
+ * Transforme un texte en fragment d'ancre : « Le Soleil d'abord » devient
+ * « le-soleil-d-abord ».
+ * @param {string} value
+ * @returns {string}
+ */
+export function slugify(value) {
+  return value
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/**
+ * Rend des identifiants uniques : un deuxième « film-01 » reçoit « film-01-2 »
+ * (ou le premier suffixe libre).
+ * @param {string[]} bases
+ * @param {Set<string>} [used] identifiants déjà pris, complété au passage :
+ *   un même Set partagé entre plusieurs listes d'une page évite les doublons
+ * @returns {string[]}
+ */
+export function uniqueIds(bases, used = new Set()) {
+
+  return bases.map((base) => {
+    let id = base;
+
+    for (let count = 2; used.has(id); count += 1) {
+      id = `${base}-${count}`;
+    }
+
+    used.add(id);
+    return id;
+  });
+}
+
+/**
  * Indique si une URL issue des JSON peut être utilisée dans un lien
  * (https: ou mailto: uniquement ; javascript:, http:, data:… sont refusés).
  * @param {unknown} value

@@ -4,7 +4,7 @@
 // Chaque étape porte un identifiant ancrable (#annee-1962) pour être
 // partagée seule.
 
-import { loadData, imageVariants, isPending, LOADING_ERROR } from "./data.js";
+import { loadData, imageVariants, isPending, slugify, LOADING_ERROR } from "./data.js";
 import { revealOnScroll, jumpBy, scrollUnderHeader } from "./main.js";
 
 // Largeur réellement occupée par l'image (voir .frise dans components.css)
@@ -59,24 +59,13 @@ function stepAlt(step) {
   return textOr(step.alt, stepTitle(step));
 }
 
-/** « Date inconnue » → « date-inconnue », « Aujourd'hui » → « aujourd-hui ». */
-function slugify(value) {
-  const slug = value
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-
-  return slug || "sans-date";
-}
-
 /** Identifiants uniques : une deuxième étape « 1962 » devient « annee-1962-2 ». */
 function buildIds(steps) {
   const seen = new Map();
 
   return steps.map((step) => {
-    const base = `annee-${slugify(stepYear(step))}`;
+    // « Date inconnue » → « annee-date-inconnue » ; année illisible → « annee-sans-date »
+    const base = `annee-${slugify(stepYear(step)) || "sans-date"}`;
     const count = (seen.get(base) ?? 0) + 1;
     seen.set(base, count);
     return count === 1 ? base : `${base}-${count}`;
