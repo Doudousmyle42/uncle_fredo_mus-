@@ -1,7 +1,7 @@
 /* ==========================================================================
    components.css — bouton, tampon, billet, plan, cartel, filtres,
    galerie, visionneuse (lightbox), messages d'état, avis au public, frise,
-   coupures de presse et visionneuse de presse
+   coupures de presse, visionneuse de presse et bobines de la cinémathèque
    ========================================================================== */
 
 /* --- Bouton --------------------------------------------------------------- */
@@ -1433,4 +1433,464 @@ html:has(.presse) {
 
 .visionneuse__lecture:focus-visible {
   outline-offset: -2px;
+}
+
+/* --- Cinémathèque (Salle IV) -----------------------------------------------
+   Une « bobine » par film : fiche de cinémathèque en --charbon, avec en tête
+   un écran au format du film (9/16 pour TikTok, Reels et Shorts, 16/9 pour
+   YouTube, 4/5 pour une publication Instagram). Ce format est réservé dès le
+   chargement : le lecteur prend exactement la place de l'affiche (pas de CLS).
+   Une colonne jusqu'à 767 px (fiche plafonnée à 24 rem dès 480 px : deux
+   colonnes y donneraient des lecteurs de moins de 200 px), deux de 768 à
+   1439 px, trois dès 1440 px. La carte Instagram exige environ 326 px de
+   large : trois colonnes avant 1440 px la rogneraient (≈ 302 px à 1024 px).
+   Les écrans verticaux sont plafonnés en hauteur dès 768 px pour rester
+   dans la fenêtre ; pendant une projection Instagram, l'écran quitte son
+   format pour laisser à la carte la hauteur dont elle a besoin.
+   Façade (CLAUDE.md §7.1) : aucun iframe avant le clic sur le bouton. La
+   façade reste dans l'écran, masquée, pendant la projection : une seule
+   bobine est projetée à la fois et la précédente la retrouve intacte.
+
+   <ol class="cinematheque" role="list" data-cinematheque>
+     <li class="cinematheque__element">
+       <article class="bobine" id="film-01">
+         <div class="bobine__ecran bobine__ecran--vertical">
+           <img class="bobine__affiche"> (ou <div class="bobine__amorce">)
+           <button class="bobine__lancer">…</button>
+         </div>
+           (ou <p class="bobine__restauration"> si la bobine n'est pas projetable)
+         <div class="bobine__corps">
+           <h2 class="bobine__titre">…</h2>
+           <dl class="bobine__fiche">…</dl>
+           <p class="bobine__synopsis">…</p>
+           <p class="bobine__pied"><a class="bobine__cote">…</a><a class="bobine__externe">…</a></p>
+         </div>
+       </article>
+     </li>
+   </ol>
+   -------------------------------------------------------------------------- */
+
+/* cinematheque.js compense lui-même le décalage quand un écran sans affiche
+   se replie ou qu'une projection Instagram s'arrête (même principe que les
+   Salles I et II). L'ancrage de défilement natif est donc coupé pour toute
+   la page, sinon il s'ajouterait à cette compensation. Classe posée en dur
+   sur <html> (salles/cinematheque.html), sans :has() ni JavaScript : valable
+   aussi sur Firefox ESR 115. */
+.defilement-manuel {
+  overflow-anchor: none;
+}
+
+.cinematheque__note {
+  max-width: var(--largeur-texte);
+  margin: 0 0 var(--espace-4);
+  padding-left: var(--espace-2);
+  border-left: 2px solid var(--sepia);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--ivoire);
+}
+
+.cinematheque {
+  display: grid;
+  gap: var(--espace-5) var(--espace-4);
+  align-items: start;
+}
+
+@media (min-width: 480px) {
+  .cinematheque {
+    max-width: 24rem;
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .cinematheque {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+  }
+}
+
+@media (min-width: 1440px) {
+  .cinematheque {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--espace-5);
+  }
+}
+
+/* Bobine ouverte depuis un lien partagé (#film-…) : classe --cible posée par
+   cinematheque.js à l'arrivée, :target ensuite (lien « Cote »). Règles
+   séparées : sans :has(), toute la liste de sélecteurs serait ignorée. */
+.cinematheque__element--cible {
+  outline: 2px solid var(--or-patine);
+  outline-offset: 0.5rem;
+}
+
+.cinematheque__element:has(> .bobine:target) {
+  outline: 2px solid var(--or-patine);
+  outline-offset: 0.5rem;
+}
+
+/* --- Bobine --------------------------------------------------------------- */
+
+.bobine {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--charbon);
+  border: var(--filet);
+  scroll-margin-top: var(--espace-2);
+}
+
+/* Écran : format réservé, perforations de pellicule sur les deux bords */
+.bobine__ecran {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  background-color: var(--encre);
+  border-bottom: var(--filet);
+}
+
+.bobine__ecran--vertical {
+  aspect-ratio: 9 / 16;
+}
+
+.bobine__ecran--paysage {
+  aspect-ratio: 16 / 9;
+}
+
+.bobine__ecran--publication {
+  aspect-ratio: 4 / 5;
+}
+
+/* Bandes perforées posées sur l'affiche, retirées pendant la projection
+   (le lecteur garde ainsi toute la largeur, sans changer de dimensions). */
+.bobine__ecran::before,
+.bobine__ecran::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 1rem;
+  background-color: var(--encre);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 0.3rem,
+    var(--sepia-fonce) 0.3rem 0.85rem,
+    transparent 0.85rem 1.1rem
+  );
+  background-size: 0.45rem 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.bobine__ecran::before {
+  left: 0;
+}
+
+.bobine__ecran::after {
+  right: 0;
+}
+
+.bobine__ecran--projection::before,
+.bobine__ecran--projection::after {
+  content: none;
+}
+
+/* Façade masquée pendant la projection (rétablie quand une autre bobine est
+   lancée). Classe plutôt qu'attribut hidden : .bobine__amorce et
+   .bobine__lancer imposent leur propre display. */
+.bobine__ecran--projection > :not(.bobine__lecteur) {
+  display: none;
+}
+
+/* Carte Instagram (en-tête, média, pied) : hauteur libérée pendant la
+   projection. Mesurée sur de vraies cartes (Reel et publication) : environ
+   1,25 × largeur + 218 px (625 px à 326 px de large, 795 px à 462 px).
+   Plafond à 85 % de la fenêtre : au-delà, la carte défile dans son cadre.
+   svh : hauteur stable sur mobile, barre d'adresse déployée ou non (vh en
+   repli). Sans requêtes de conteneur : hauteur fixe de 52 rem au plus. */
+.bobine__ecran--instagram.bobine__ecran--projection {
+  aspect-ratio: auto;
+  height: min(52rem, 85vh);
+  height: min(52rem, 85svh);
+}
+
+@supports (width: 1cqi) {
+  /* La fiche sert de conteneur : 1cqi = 1 % de la largeur de l'écran.
+     Classe posée par cinematheque.js (pas de :has() : Firefox ESR 115 gère
+     cqi mais pas :has(), la hauteur serait calculée sur la fenêtre). */
+  .bobine--instagram {
+    container-type: inline-size;
+  }
+
+  .bobine__ecran--instagram.bobine__ecran--projection {
+    height: min(calc(125cqi + 14rem), 85vh);
+    height: min(calc(125cqi + 14rem), 85svh);
+  }
+}
+
+.bobine__affiche {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms ease;
+}
+
+/* Amorce de pellicule : remplace l'affiche manquante d'une bobine projetable.
+   Trois images de compte à rebours (3, 2, 1), empilées pour un film vertical,
+   côte à côte pour un film en paysage. Purement décorative (aria-hidden). */
+.bobine__amorce {
+  position: absolute;
+  /* Bas laissé libre pour la plaque « Lancer la projection » */
+  inset: 0 1rem 4.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background-color: var(--sepia-fonce);
+}
+
+.bobine__ecran--paysage .bobine__amorce {
+  flex-direction: row;
+}
+
+.bobine__amorce-image {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  /* Réticule : deux filets croisés */
+  background:
+    linear-gradient(var(--sepia-fonce), var(--sepia-fonce)) center / 100% 1px no-repeat,
+    linear-gradient(var(--sepia-fonce), var(--sepia-fonce)) center / 1px 100% no-repeat,
+    var(--encre);
+  font-family: var(--police-gravure);
+  font-size: 3.5rem;
+  line-height: 1;
+  color: var(--sepia);
+}
+
+/* Double cercle de l'amorce, centré sous le chiffre */
+.bobine__amorce-image::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -1;
+  height: 62%;
+  aspect-ratio: 1;
+  border: 1px solid var(--sepia);
+  border-radius: 50%;
+  outline: 1px solid var(--sepia-fonce);
+  outline-offset: 0.3rem;
+  background-color: var(--encre);
+  transform: translate(-50%, -50%);
+}
+
+.bobine__ecran--paysage .bobine__amorce-image {
+  font-size: 2rem;
+}
+
+.bobine__ecran--paysage .bobine__amorce-image::before {
+  width: 62%;
+  height: auto;
+}
+
+/* Façade : le bouton couvre tout l'écran (toute l'affiche est cliquable) ;
+   sa plaque, en bas, ne masque ni le sujet de l'affiche ni le compte à
+   rebours de l'amorce. Libellé lisible sur fond --encre opaque. */
+.bobine__lancer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  padding: var(--espace-2);
+  background: none;
+  border: 0;
+}
+
+.bobine__lancer-texte {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.9rem 0.35rem 0.45rem;
+  background-color: var(--encre);
+  border: 1px solid var(--or-patine);
+  color: var(--ivoire);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.bobine__lancer-icone {
+  flex-shrink: 0;
+  width: 2rem;
+  color: var(--or-patine);
+  transition: color 200ms ease;
+}
+
+/* L'écran rogne ce qui dépasse : contour de focus dessiné à l'intérieur */
+.bobine__lancer:focus-visible {
+  outline-offset: -0.5rem;
+}
+
+.bobine__lancer:hover .bobine__lancer-icone,
+.bobine__lancer:focus-visible .bobine__lancer-icone {
+  color: var(--encre);
+}
+
+.bobine__lancer:hover .bobine__lancer-texte,
+.bobine__lancer:focus-visible .bobine__lancer-texte {
+  background-color: var(--or-patine);
+  color: var(--encre);
+}
+
+@media (hover: hover) {
+  .bobine__ecran:hover .bobine__affiche {
+    transform: scale(1.03);
+  }
+}
+
+/* Lecteur de la plateforme, inséré au clic à la place de la façade */
+.bobine__lecteur {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background-color: var(--encre);
+}
+
+.bobine__lecteur:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Bobine non projetable (URL à fournir) : une ligne d'archive compacte */
+.bobine__restauration {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: var(--espace-2) var(--espace-2) 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--sepia);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--ivoire);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.bobine__restauration-icone {
+  flex-shrink: 0;
+  width: 2rem;
+  color: var(--sepia);
+}
+
+.bobine__corps {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espace-3) var(--espace-2) var(--espace-2);
+}
+
+/* Titre en intertitre de film muet : cadre à double filet, gravure */
+.bobine__titre {
+  margin-bottom: var(--espace-2);
+  padding: var(--espace-2) var(--espace-1);
+  background-color: var(--encre);
+  border: 3px double var(--sepia);
+  font-family: var(--police-gravure);
+  font-weight: 400;
+  font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);
+  line-height: 1.2;
+  color: var(--or-patine);
+  text-align: center;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.bobine__titre::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  margin: var(--espace-1) auto 0;
+  border-top: 1px solid var(--sepia);
+}
+
+/* Fiche technique, façon catalogue de cinémathèque : libellé au-dessus de
+   la valeur, rubriques côte à côte tant que la largeur le permet */
+.bobine__fiche {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1) var(--espace-4);
+  margin: 0 0 var(--espace-2);
+  font-family: var(--police-archive);
+}
+
+.bobine__rubrique dt {
+  font-size: 0.8125rem;
+  color: var(--sepia); /* ≈ 4,7:1 sur --charbon, libellé court */
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.bobine__rubrique dd {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ivoire);
+}
+
+.bobine__synopsis {
+  font-size: 1em; /* 16 px mobile, 18 px desktop */
+}
+
+.bobine__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--espace-2);
+  margin: 0;
+  padding-top: var(--espace-1);
+  border-top: var(--filet);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.bobine__cote,
+.bobine__externe {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* Deux colonnes : une vidéo verticale de ~460 px de large mesurerait plus de
+   800 px de haut. Plafond fixé avant tout clic (pas de décalage) ; l'affiche
+   est recadrée, le lecteur TikTok ajoute des bandes latérales. */
+@media (min-width: 768px) {
+  .bobine__ecran--vertical {
+    max-height: min(52rem, 85vh);
+    max-height: min(52rem, 85svh);
+  }
+}
+
+@media (min-width: 480px) {
+  .bobine__corps {
+    padding: var(--espace-3);
+  }
+
+  .bobine__restauration {
+    margin-inline: var(--espace-3);
+  }
 }

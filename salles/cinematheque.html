@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="defilement-manuel">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../css/effects.css">
 
   <script type="module" src="../js/main.js"></script>
-  <!-- [À REMPLIR : module de la salle, ex. ../js/cinematheque.js (phase 3)] -->
+  <script type="module" src="../js/cinematheque.js"></script>
 </head>
 <body class="page page--cinematheque">
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -78,25 +78,36 @@
       <p class="salle__numero">Salle IV</p>
       <h1 class="salle__titre">Cinémathèque</h1>
       <p class="salle__introduction">
-        La cinémathèque conserve les films et vidéos du réalisateur. Les projections
-        ont lieu à la demande, sans entracte.
+        La cinémathèque conserve les films et vidéos du réalisateur, que certains registres
+        désignent sous le nom d'« Uncle, the director ». Les projections ont lieu à la
+        demande, sans entracte.
+      </p>
+      <p>
+        Les bobines sont présentées dans l'ordre de leur inventaire. Pour assister à une
+        séance, il vous suffit de lancer la projection depuis l'affiche. Le projectionniste
+        ne prend aucune réservation : la salle n'a jamais affiché complet, faute de murs.
       </p>
     </header>
 
-    <section class="avis" aria-labelledby="titre-avis">
-      <div class="avis__feuille">
-        <p class="avis__surtitre">Avis au public</p>
-        <h2 class="avis__titre" id="titre-avis">Salle en cours d'aménagement</h2>
-        <p class="avis__texte">
-          Le projectionniste procède au réglage des bobines. Les premières séances
-          seront annoncées par voie d'affiche.
-        </p>
-        <p class="tampon avis__tampon">Fermé pour<br>réaménagement</p>
-      </div>
-      <p class="avis__actions">
-        <a class="bouton" href="../index.html#titre-plan">Retour au plan du musée</a>
+    <p class="cinematheque__note">
+      Note de la salle : la projection fait appel au service de la plateforme d'origine
+      (TikTok, Instagram ou YouTube). Rien ne lui est transmis avant que vous ne lanciez
+      une bobine.
+    </p>
+
+    <ol class="cinematheque" role="list" aria-label="Bobines de la cinémathèque" data-cinematheque>
+      <li class="etat">Le projectionniste rembobine les films…</li>
+    </ol>
+
+    <aside class="salle__appel" aria-labelledby="titre-suite">
+      <h2 id="titre-suite">Poursuivre la visite</h2>
+      <p>
+        Les demandes de séance, de tournage ou de simple correspondance sont reçues au
+        Bureau du conservateur, qui se charge de les transmettre au réalisateur, sans
+        délai et sans commentaire.
       </p>
-    </section>
+      <a class="bouton" href="bureau.html">Bureau du conservateur</a>
+    </aside>
   </main>
 
   <footer class="pied">

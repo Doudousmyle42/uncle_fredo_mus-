@@ -36,20 +36,21 @@ npx serve
 │   ├── legende.html        Salle I — La Légende
 │   ├── presse.html         Salle II — Archives de presse
 │   ├── collection.html     Salle III — Collection permanente
-│   ├── cinematheque.html   Salle IV — Cinémathèque (en travaux)
+│   ├── cinematheque.html   Salle IV — Cinémathèque
 │   ├── bureau.html         Bureau du conservateur (en travaux)
 │   └── reserve.html        Réserve, salle secrète non liée (en travaux, noindex)
 ├── css/
 │   ├── base.css            reset, variables (palette, polices), typographie
 │   ├── layout.css          en-tête, plan du musée, pied de page, gabarit de salle
-│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis, frise, coupures
+│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis, frise, coupures, bobines
 │   └── effects.css         grain, vignettage, fondus, animations
 ├── js/
 │   ├── main.js             commun à toutes les pages (plan, fondus, pied de page, billet)
 │   ├── data.js             chargement des JSON, chemins d'images, utilitaires
 │   ├── legende.js          frise chronologique de la Salle I
 │   ├── presse.js           coupures de presse et lecture en grand de la Salle II
-│   └── collection.js       filtres par aile, galerie, visionneuse
+│   ├── collection.js       filtres par aile, galerie, visionneuse
+│   └── cinematheque.js     bobines et projection à la demande de la Salle IV
 ├── data/
 │   ├── legende.json        entrées de la frise
 │   ├── presse.json         coupures de presse
@@ -105,11 +106,62 @@ guillemets doubles, virgule entre deux objets, pas de virgule après le dernier.
   "titre": "Titre du film",
   "annee": "2026",
   "plateforme": "tiktok",
-  "url": "https://www.tiktok.com/@compte/video/XXXX",
+  "url": "https://www.tiktok.com/@compte/video/1234567890123456789",
   "affiche": "assets/img/films/titre-du-film.webp",
+  "alt": "Description fidèle de l'image d'affiche",
   "synopsis": "Deux phrases, ton conservateur."
 }
 ```
+
+- **Ordre** : les bobines s'affichent exactement dans l'ordre du fichier. La
+  « cote » de chaque bobine (`Cote IV-02`) suit cet ordre.
+- `plateforme` : `tiktok`, `instagram` ou `youtube` (minuscules).
+- `url` : adresse publique de la vidéo, en `https://`. Formats reconnus :
+
+  | Plateforme | Adresses acceptées | Format de l'écran |
+  |---|---|---|
+  | `tiktok` | `https://www.tiktok.com/@compte/video/1234567890123456789` (ou sans `www.`) | vertical 9/16, lecteur nu `tiktok.com/player/v1/ID` (vidéo seule, lecture automatique) |
+  | `instagram` | `https://www.instagram.com/reel/CODE/`, `https://www.instagram.com/p/CODE/`, éventuellement précédés du nom du compte (`/compte/reel/CODE/`), avec ou sans `www.` | 9/16 (`reel`), 4/5 (`p`) ; pendant la projection, la carte Instagram (en-tête, légende) prend la hauteur nécessaire |
+  | `youtube` | `https://www.youtube.com/watch?v=ID`, `https://youtu.be/ID`, `https://www.youtube.com/shorts/ID` (aussi `youtube.com` et `m.youtube.com`) | 16/9, 9/16 pour un Short |
+
+  Les paramètres de partage ajoutés par les applications (`?is_from_webapp=1`,
+  `?igsh=…`, `&t=42s`) sont sans effet. Les liens courts `vm.tiktok.com/…`
+  ne sont **pas** reconnus : ouvrir le lien dans un navigateur et copier
+  l'adresse complète.
+- **Projection** : rien n'est chargé depuis TikTok, Instagram ou YouTube tant
+  que le visiteur n'a pas cliqué sur « Lancer la projection ». Le lecteur de
+  la plateforme remplace alors l'affiche, au même format (Instagram n'ayant
+  pas de lecteur nu, sa carte reçoit plus de hauteur). YouTube passe par
+  `youtube-nocookie.com`. Une seule bobine est projetée à la fois : lancer
+  une autre bobine arrête la précédente, qui retrouve son affiche. Un lien « Voir sur TikTok / Instagram / YouTube »
+  (nouvel onglet) reste toujours affiché sous la bobine.
+- **URL non reconnue** (autre site, ancien format, identifiant mal copié) :
+  pas de lecteur, seulement un lien « Voir sur … » si l'adresse est en
+  `https://`. Une adresse non `https://` (`http:`, `javascript:`…) est
+  ignorée. La console le signale (« url non reconnue »).
+- **URL en attente** (`[À REMPLIR`) : pas de bouton de lecture, aucune
+  requête ; la bobine affiche « Bobine en cours de restauration ».
+- `affiche` : voir « Convention d'images » (`titre-du-film-800.webp` et
+  `titre-du-film-1600.webp` dans `assets/img/films/`), **au format de la
+  vidéo** (portrait 9/16 pour TikTok et les Reels, 16/9 pour YouTube) : elle
+  est recadrée pour remplir l'écran. Tant que le fichier manque, une bobine
+  projetable affiche une amorce de pellicule (compte à rebours 3, 2, 1) ; une
+  bobine non projetable n'affiche pas d'écran du tout. `"affiche": ""` : pas
+  d'affiche, volontairement.
+- `alt` (facultatif mais recommandé) : décrire l'image réelle de l'affiche.
+  À défaut, « Affiche de la bobine « Titre » » est utilisé et la console le
+  signale.
+- `titre`, `annee`, `synopsis` : tant qu'ils contiennent `[À REMPLIR`, la
+  bobine affiche « Titre en cours d'attribution », « Année inconnue » et une
+  phrase neutre du conservateur. La console liste, en un seul message, les
+  champs à fournir pour chaque cote.
+- **Adresse de partage** : chaque bobine a une ancre tirée du **nom de son
+  affiche** : `"affiche": "assets/img/films/film-01.webp"` donne
+  `salles/cinematheque.html#film-01`, et `…/soleil.webp` donne `#film-soleil`
+  (le préfixe `film-` n'est pas doublé). Sans affiche, l'ancre est tirée du
+  titre. Deux bobines de même ancre : la seconde reçoit `-2`. Le lien « Cote »
+  pointe vers cette adresse ; à l'arrivée, la page défile jusqu'à la bobine
+  et l'encadre. Renommer l'affiche change donc le lien.
 
 ### Une entrée de frise (`data/legende.json`)
 
@@ -238,7 +290,7 @@ console du navigateur (le titre de l'œuvre sert d'`alt` en attendant).
 
 ## Ajouter une salle
 
-La salle IV, le Bureau et la Réserve existent déjà en version « en
+Le Bureau et la Réserve existent déjà en version « en
 travaux » : pour les ouvrir, remplacer le bloc `<section class="avis">` par le
 contenu réel. Pour créer une salle entièrement nouvelle :
 
@@ -263,7 +315,7 @@ contenu réel. Pour créer une salle entièrement nouvelle :
 
 ### Gabarit commenté
 
-Structure identique à une salle « en travaux » (ex. `salles/cinematheque.html`) : seuls
+Structure identique à une salle « en travaux » (ex. `salles/bureau.html`) : seuls
 les textes sont remplacés par des indications, le `<svg>` du buste est abrégé
 et des commentaires sont ajoutés. Depuis
 `salles/`, tous les chemins vers la racine commencent par `../`. L'en-tête, le
