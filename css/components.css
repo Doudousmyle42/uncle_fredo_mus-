@@ -525,6 +525,22 @@
   background-color: var(--encre);
 }
 
+/* Repli sans <dialog> natif (avant Safari 15.4) : createModal (main.js) pose
+   .visionneuse--repli et l'attribut open. L'élément y est inconnu (affiché
+   en ligne, sans ::backdrop ni couche supérieure) : la visionneuse devient
+   une couche fixe et opaque, au-dessus de l'en-tête, du grain et du lien
+   d'évitement. La règle :not([open]) reprend celle des navigateurs récents. */
+.visionneuse:not([open]) {
+  display: none;
+}
+
+.visionneuse--repli[open] {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  overflow: auto;
+}
+
 .visionneuse__figure {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;

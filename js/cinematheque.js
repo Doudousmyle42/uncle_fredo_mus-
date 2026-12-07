@@ -7,7 +7,7 @@
 // seule.
 
 import { loadData, imageVariants, isPending, isSafeUrl, LOADING_ERROR } from "./data.js";
-import { revealOnScroll } from "./main.js";
+import { revealOnScroll, jumpBy, scrollUnderHeader } from "./main.js";
 
 // Largeur réelle de l'affiche (voir .cinematheque et .bobine dans
 // components.css) : l'écran occupe toute la largeur de la fiche, moins son
@@ -31,7 +31,6 @@ const GRID_COLUMNS = [
   { query: "(min-width: 768px)", columns: 2 },
 ];
 const TARGET_CLASS = "cinematheque__element--cible";
-const FONT_TIMEOUT = 1000;
 // Espace (px) entre l'en-tête collant et la bobine visée par un lien partagé
 const SCROLL_GAP = 16;
 const NUMERIC_YEAR = /^\d{4}$/;
@@ -174,7 +173,8 @@ function filmYear(film) {
 
 function filmPlatform(film) {
   const key = typeof film.plateforme === "string" ? film.plateforme.trim().toLowerCase() : "";
-  return Object.hasOwn(PLATFORMS, key) ? PLATFORMS[key] : null;
+  // hasOwnProperty.call : la méthode statique équivalente manque avant Safari 15.4
+  return Object.prototype.hasOwnProperty.call(PLATFORMS, key) ? PLATFORMS[key] : null;
 }
 
 /** Texte alternatif ; à défaut, une description neutre plutôt qu'un alt vide. */
@@ -449,7 +449,7 @@ function startProjection(screen, button, film, embed) {
   const shift = screen.getBoundingClientRect().top - before;
 
   if (shift !== 0) {
-    window.scrollBy({ top: shift, behavior: "instant" });
+    jumpBy({ top: shift });
   }
 
   activeProjection = { screen, player, button };
@@ -542,7 +542,7 @@ function collapseScreen(screen) {
   const shift = anchor ? anchor.getBoundingClientRect().top - before : 0;
 
   if (shift !== 0) {
-    window.scrollBy({ top: shift, behavior: "instant" });
+    jumpBy({ top: shift });
   }
 }
 
@@ -721,12 +721,6 @@ function readHashId() {
   }
 }
 
-/** Attend les polices web (au plus FONT_TIMEOUT ms) avant de mesurer. */
-function waitForFonts() {
-  const timeout = new Promise((resolve) => window.setTimeout(resolve, FONT_TIMEOUT));
-  return Promise.race([document.fonts?.ready, timeout]);
-}
-
 /**
  * Lien partagé vers une bobine (#film-01) : la grille étant construite après
  * le chargement, le navigateur n'a pas pu s'y rendre seul. Défilement
@@ -743,12 +737,7 @@ async function scrollToRequestedReel(grid) {
   }
 
   item.classList.add(TARGET_CLASS);
-  await waitForFonts();
-
-  const header = document.querySelector(".entete");
-  const offset = (header?.getBoundingClientRect().height ?? 0) + SCROLL_GAP;
-  const top = item.getBoundingClientRect().top + window.scrollY - offset;
-  window.scrollTo({ top, behavior: "instant" });
+  await scrollUnderHeader(item, SCROLL_GAP);
   window.addEventListener("hashchange", () => item.classList.remove(TARGET_CLASS), { once: true });
 }
 

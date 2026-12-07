@@ -3,7 +3,7 @@
 // aile puisse être partagée seule.
 
 import { loadData, imageVariants, isPending, isSafeUrl, LOADING_ERROR } from "./data.js";
-import { revealOnScroll, stopRevealing, setScrollLock } from "./main.js";
+import { revealOnScroll, stopRevealing, setScrollLock, createModal } from "./main.js";
 
 const WINGS = [
   {
@@ -317,13 +317,30 @@ function renderLightbox() {
   announcement.textContent = `${counter} — ${workTitle(work)}`;
 }
 
+// Fenêtre modale de la visionneuse (<dialog> natif ou repli), créée par initLightbox
+let lightbox = null;
+
 function openLightbox(index) {
-  const dialog = document.querySelector("[data-visionneuse]");
   state.current = index;
   renderLightbox();
-  // showModal place le focus sur le bouton Fermer (attribut autofocus)
-  dialog.showModal();
+  // Le focus va sur le bouton Fermer (autofocus natif, ou posé par le repli)
+  lightbox.open();
   setScrollLock("visionneuse", true);
+}
+
+/** Toutes les fermetures (bouton, Échap natif ou de repli) passent par ici. */
+function closeLightbox() {
+  lightbox.close();
+}
+
+/**
+ * Fin de fermeture, appelée une seule fois par createModal. Le focus revient
+ * sur la vignette de l'œuvre affichée en dernier, pas sur celle qui a ouvert
+ * la visionneuse.
+ */
+function handleLightboxClosed() {
+  setScrollLock("visionneuse", false);
+  state.triggers[state.current]?.focus();
 }
 
 function stepLightbox(direction) {
@@ -332,32 +349,29 @@ function stepLightbox(direction) {
   renderLightbox();
 }
 
+/**
+ * Flèches ← → pendant l'ouverture, relayées par createModal depuis document
+ * (Alt, Ctrl, Meta et champs de saisie déjà écartés).
+ */
+function handleLightboxKeydown(event) {
+  if (event.key === "ArrowLeft") {
+    stepLightbox(-1);
+  } else if (event.key === "ArrowRight") {
+    stepLightbox(1);
+  }
+}
+
 function initLightbox() {
   const dialog = document.querySelector("[data-visionneuse]");
+  lightbox = createModal(dialog, {
+    onClose: handleLightboxClosed,
+    onKeydown: handleLightboxKeydown,
+    fallbackClass: "visionneuse--repli",
+  });
 
   dialog.querySelector("[data-visionneuse-precedent]").addEventListener("click", () => stepLightbox(-1));
   dialog.querySelector("[data-visionneuse-suivant]").addEventListener("click", () => stepLightbox(1));
-  dialog.querySelector("[data-visionneuse-fermer]").addEventListener("click", () => dialog.close());
-
-  dialog.addEventListener("keydown", (event) => {
-    // Alt+← / Alt+→ (historique du navigateur) et raccourcis : non interceptés
-    if (event.altKey || event.ctrlKey || event.metaKey) {
-      return;
-    }
-
-    if (event.key === "ArrowLeft") {
-      stepLightbox(-1);
-    } else if (event.key === "ArrowRight") {
-      stepLightbox(1);
-    }
-  });
-
-  // Échap est géré nativement par <dialog>. Le focus revient sur la vignette
-  // de l'œuvre affichée en dernier, pas sur celle qui a ouvert la visionneuse.
-  dialog.addEventListener("close", () => {
-    setScrollLock("visionneuse", false);
-    state.triggers[state.current]?.focus();
-  });
+  dialog.querySelector("[data-visionneuse-fermer]").addEventListener("click", closeLightbox);
 }
 
 /* --- Initialisation ------------------------------------------------------- */

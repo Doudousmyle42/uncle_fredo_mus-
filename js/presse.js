@@ -5,7 +5,7 @@
 // être partagée seule, et une inclinaison stable, dérivée de son titre.
 
 import { loadData, imageVariants, isPending, LOADING_ERROR } from "./data.js";
-import { revealOnScroll, setScrollLock } from "./main.js";
+import { revealOnScroll, setScrollLock, jumpBy, scrollUnderHeader, createModal } from "./main.js";
 
 // Largeur réelle de l'image (voir .presse et .coupure dans components.css) :
 // écran − marges du conteneur − padding de la vitrine − padding du papier
@@ -37,7 +37,6 @@ const PENDING_DATE = "Date à paraître";
 const TARGET_CLASS = "presse__element--cible";
 const MAX_ANGLE = 2;     // inclinaison maximale (degrés), CLAUDE.md §4.3
 const EDGE_VARIANTS = 3; // nombre de découpes de bord (.coupure--bord-1 à 3)
-const FONT_TIMEOUT = 1000;
 // Espace (px) entre l'en-tête collant et la coupure visée par un lien partagé
 const SCROLL_GAP = 16;
 
@@ -310,7 +309,7 @@ function collapseWallFigure(figure) {
   const shift = anchor ? anchor.getBoundingClientRect().top - before : 0;
 
   if (shift !== 0) {
-    window.scrollBy({ top: shift, behavior: "instant" });
+    jumpBy({ top: shift });
   }
 }
 
@@ -484,13 +483,30 @@ function renderViewer() {
   announcement.textContent = `${counter} — ${clippingTitle(clipping)}`;
 }
 
+// Fenêtre modale de la visionneuse (<dialog> natif ou repli), créée par initViewer
+let viewer = null;
+
 function openViewer(index) {
-  const dialog = document.querySelector("[data-visionneuse]");
   state.current = index;
   renderViewer();
-  // showModal place le focus sur le bouton Fermer (attribut autofocus)
-  dialog.showModal();
+  // Le focus va sur le bouton Fermer (autofocus natif, ou posé par le repli)
+  viewer.open();
   setScrollLock("visionneuse", true);
+}
+
+/** Toutes les fermetures (bouton, Échap natif ou de repli) passent par ici. */
+function closeViewer() {
+  viewer.close();
+}
+
+/**
+ * Fin de fermeture, appelée une seule fois par createModal. Le focus revient
+ * sur la coupure affichée en dernier, pas forcément sur celle qui a ouvert
+ * la visionneuse.
+ */
+function handleViewerClosed() {
+  setScrollLock("visionneuse", false);
+  state.triggers[state.current]?.focus();
 }
 
 function stepViewer(direction) {
@@ -499,34 +515,31 @@ function stepViewer(direction) {
   renderViewer();
 }
 
+/**
+ * Flèches ← → pendant l'ouverture, relayées par createModal depuis document
+ * (Alt, Ctrl, Meta et champs de saisie déjà écartés).
+ */
+function handleViewerKeydown(event) {
+  if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    stepViewer(-1);
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    stepViewer(1);
+  }
+}
+
 function initViewer() {
   const dialog = document.querySelector("[data-visionneuse]");
+  viewer = createModal(dialog, {
+    onClose: handleViewerClosed,
+    onKeydown: handleViewerKeydown,
+    fallbackClass: "visionneuse--repli",
+  });
 
   dialog.querySelector("[data-visionneuse-precedent]").addEventListener("click", () => stepViewer(-1));
   dialog.querySelector("[data-visionneuse-suivant]").addEventListener("click", () => stepViewer(1));
-  dialog.querySelector("[data-visionneuse-fermer]").addEventListener("click", () => dialog.close());
-
-  dialog.addEventListener("keydown", (event) => {
-    // Alt+← / Alt+→ (historique du navigateur) et raccourcis : non interceptés
-    if (event.altKey || event.ctrlKey || event.metaKey) {
-      return;
-    }
-
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      stepViewer(-1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      stepViewer(1);
-    }
-  });
-
-  // Échap est géré nativement par <dialog>. Le focus revient sur la coupure
-  // affichée en dernier, pas forcément sur celle qui a ouvert la visionneuse.
-  dialog.addEventListener("close", () => {
-    setScrollLock("visionneuse", false);
-    state.triggers[state.current]?.focus();
-  });
+  dialog.querySelector("[data-visionneuse-fermer]").addEventListener("click", closeViewer);
 }
 
 /* --- Ancre partagée et apparition ----------------------------------------- */
@@ -537,15 +550,6 @@ function readHashId() {
   } catch {
     return "";
   }
-}
-
-/**
- * Attend les polices web (au plus FONT_TIMEOUT ms) : leur arrivée change la
- * hauteur des coupures et décalerait la coupure visée après le défilement.
- */
-function waitForFonts() {
-  const timeout = new Promise((resolve) => window.setTimeout(resolve, FONT_TIMEOUT));
-  return Promise.race([document.fonts?.ready, timeout]);
 }
 
 /**
@@ -564,12 +568,7 @@ async function scrollToRequestedClipping(wall) {
   }
 
   item.classList.add(TARGET_CLASS);
-  await waitForFonts();
-
-  const header = document.querySelector(".entete");
-  const offset = (header?.getBoundingClientRect().height ?? 0) + SCROLL_GAP;
-  const top = item.getBoundingClientRect().top + window.scrollY - offset;
-  window.scrollTo({ top, behavior: "instant" });
+  await scrollUnderHeader(item, SCROLL_GAP);
   window.addEventListener("hashchange", () => item.classList.remove(TARGET_CLASS), { once: true });
 }
 

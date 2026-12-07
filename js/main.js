@@ -41,6 +41,108 @@ export function setScrollLock(reason, locked) {
   document.body.classList.toggle("page--defilement-bloque", blocked);
 }
 
+/* --- Défilement instantané ----------------------------------------------- */
+
+// Position laissée par le dernier jumpTo / jumpBy : tout écart ultérieur
+// vient du visiteur (ou du navigateur), jamais du site.
+let lastJumpY = null;
+// Vrai dès qu'un écart a été constaté avant un saut : une compensation
+// (jumpBy) postérieure au défilement du visiteur ne l'efface pas.
+let userScrolled = false;
+
+/**
+ * Défile sans animation, malgré « scroll-behavior: smooth » (base.css).
+ * Les navigateurs récents acceptent behavior: "instant". Un WebKit ancien
+ * peut refuser cette valeur par une TypeError (règle WebIDL des énumérations) :
+ * on neutralise alors le défilement doux le temps d'un appel positionnel,
+ * qui est synchrone.
+ * @param {"scrollTo" | "scrollBy"} method
+ * @param {ScrollToOptions} options
+ * @param {[number, number]} fallbackArgs coordonnées (x, y) du repli
+ */
+function scrollInstantly(method, options, fallbackArgs) {
+  if (lastJumpY !== null && Math.abs(window.scrollY - lastJumpY) > 1) {
+    userScrolled = true;
+  }
+
+  try {
+    window[method]({ ...options, behavior: "instant" });
+  } catch {
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window[method](...fallbackArgs);
+    root.style.scrollBehavior = previous;
+  }
+
+  lastJumpY = window.scrollY;
+}
+
+/**
+ * Amène la page à une position absolue, sans animation.
+ * @param {{ top?: number, left?: number }} options
+ */
+export function jumpTo(options) {
+  scrollInstantly("scrollTo", options, [options.left ?? window.scrollX, options.top ?? window.scrollY]);
+}
+
+/**
+ * Décale la page d'un nombre de pixels, sans animation.
+ * @param {{ top?: number, left?: number }} options
+ */
+export function jumpBy(options) {
+  scrollInstantly("scrollBy", options, [options.left ?? 0, options.top ?? 0]);
+}
+
+/* --- Ancres partagées ----------------------------------------------------- */
+
+// Attente maximale des polices web avant de mesurer une ancre
+const FONT_TIMEOUT = 1000;
+
+/** Attend les polices web, au plus FONT_TIMEOUT ms. */
+function waitForFonts() {
+  const timeout = new Promise((resolve) => window.setTimeout(resolve, FONT_TIMEOUT));
+  return Promise.race([document.fonts?.ready, timeout]);
+}
+
+function placeUnderHeader(element, gap) {
+  const header = document.querySelector(".entete");
+  const offset = (header?.getBoundingClientRect().height ?? 0) + gap;
+  jumpTo({ top: element.getBoundingClientRect().top + window.scrollY - offset });
+}
+
+/**
+ * Amène un élément visé par un lien partagé sous l'en-tête collant, à `gap`
+ * px. Calcul explicite plutôt que scrollIntoView : l'élément doit apparaître
+ * sous l'en-tête, avec un peu d'air, quel que soit le navigateur.
+ * Les polices web (display=swap) peuvent arriver après FONT_TIMEOUT et
+ * remettre le texte en page ; overflow-anchor: none empêche alors toute
+ * compensation. La position est donc recalculée une fois à
+ * document.fonts.ready, sauf si le visiteur a défilé entre-temps : la page
+ * n'est plus là où le dernier jumpTo / jumpBy l'a laissée, ou un écart a été
+ * constaté avant une compensation (jumpBy) intermédiaire.
+ * @param {Element} element
+ * @param {number} gap
+ */
+export async function scrollUnderHeader(element, gap) {
+  await waitForFonts();
+  placeUnderHeader(element, gap);
+  userScrolled = false;
+
+  if (!document.fonts || document.fonts.status === "loaded") {
+    return;
+  }
+
+  // Recalage différé, sans retenir l'appelant (apparition des éléments)
+  document.fonts.ready.then(() => {
+    const untouched = !userScrolled && lastJumpY !== null && Math.abs(window.scrollY - lastJumpY) <= 1;
+
+    if (untouched && element.isConnected) {
+      placeUnderHeader(element, gap);
+    }
+  });
+}
+
 /* --- Plan du musée (menu plein écran sur mobile) -------------------------- */
 
 /**
@@ -54,11 +156,167 @@ function elementsOutsideNav(nav) {
   return [...outsideHeader, ...besideNav];
 }
 
+// État « inert » de chaque élément avant qu'il soit rendu inerte : restauré
+// tel quel ensuite, sans libérer un élément déjà inerte pour une autre raison.
+const inertBefore = new WeakMap();
+
 function setInert(elements, inert) {
   elements.forEach((element) => {
-    element.inert = inert;
+    if (inert) {
+      if (!inertBefore.has(element)) {
+        inertBefore.set(element, element.inert === true);
+      }
+
+      element.inert = true;
+    } else {
+      element.inert = inertBefore.get(element) ?? false;
+      inertBefore.delete(element);
+    }
   });
 }
+
+/* --- Piège de focus et fenêtres modales ---------------------------------- */
+
+// Sans « inert » (avant Safari 15.5 ou Firefox 112), l'affectation de
+// element.inert est sans effet : un piège de focus manuel prend le relais.
+const SUPPORTS_INERT = "inert" in HTMLElement.prototype;
+// <dialog>.showModal() n'existe qu'à partir de Safari 15.4 (iOS 15.0 à 15.3,
+// navigateurs intégrés d'Instagram et TikTok compris) : repli dans createModal.
+const SUPPORTS_DIALOG =
+  typeof HTMLDialogElement === "function" && typeof HTMLDialogElement.prototype.showModal === "function";
+const FOCUSABLE = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
+
+/**
+ * Fait boucler Tab et Maj+Tab dans un conteneur (plan ouvert sans inert,
+ * visionneuse sans <dialog> natif). À appeler sur un keydown « Tab ».
+ * @param {KeyboardEvent} event
+ * @param {HTMLElement} container
+ */
+export function trapFocus(event, container) {
+  const focusables = [...container.querySelectorAll(FOCUSABLE)]
+    .filter((element) => element.getClientRects().length > 0);
+
+  if (focusables.length === 0) {
+    return;
+  }
+
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement;
+
+  if (!container.contains(active)) {
+    event.preventDefault();
+    first.focus();
+  } else if (event.shiftKey && active === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
+/** Le focus est-il dans un champ de saisie (les flèches y déplacent le curseur) ? */
+function isTyping(target) {
+  return target instanceof Element && (target.matches("input, textarea, select") || target.isContentEditable);
+}
+
+/**
+ * Fenêtre modale sur un <dialog>.
+ * - Chemin natif : showModal(), Échap et événement « close » du navigateur.
+ * - Repli (pas de showModal) : attribut open, rôle dialog et aria-modal,
+ *   reste de la page inerte si possible, piège de focus, Échap géré ici.
+ * Pendant l'ouverture seulement, un écouteur keydown est posé sur document
+ * (et non sur le dialogue) : Safari ne donne pas le focus à un bouton cliqué,
+ * qui retombe alors sur <body>, hors du dialogue. Il relaie les autres
+ * touches à onKeydown, sauf avec Alt, Ctrl ou Meta et dans un champ de saisie.
+ * Dans les deux chemins, onClose est appelé une seule fois par fermeture.
+ * @param {HTMLDialogElement} dialog
+ * @param {{ onClose: () => void, onKeydown?: (event: KeyboardEvent) => void, fallbackClass?: string }} options
+ *   fallbackClass : classe CSS posée en repli (mise en page plein écran)
+ * @returns {{ open: () => void, close: () => void }}
+ */
+export function createModal(dialog, { onClose, onKeydown = () => {}, fallbackClass = "" }) {
+  const relay = (event) => {
+    if (!event.altKey && !event.ctrlKey && !event.metaKey && !isTyping(event.target)) {
+      onKeydown(event);
+    }
+  };
+
+  if (SUPPORTS_DIALOG) {
+    // Échap reste au navigateur (événement « close ») : pas de double fermeture
+    dialog.addEventListener("close", () => {
+      document.removeEventListener("keydown", relay);
+      onClose();
+    });
+
+    return {
+      open: () => {
+        dialog.showModal();
+        document.addEventListener("keydown", relay);
+      },
+      close: () => dialog.close(),
+    };
+  }
+
+  let background = [];
+  const isOpen = () => dialog.hasAttribute("open");
+
+  if (fallbackClass) {
+    dialog.classList.add(fallbackClass);
+  }
+
+  dialog.setAttribute("role", "dialog");
+  dialog.setAttribute("aria-modal", "true");
+
+  const close = () => {
+    if (!isOpen()) {
+      return;
+    }
+
+    document.removeEventListener("keydown", handleKeydown);
+    dialog.removeAttribute("open");
+    setInert(background, false);
+    background = [];
+    onClose();
+  };
+
+  function handleKeydown(event) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    } else if (event.key === "Tab") {
+      // Ramène aussi le focus tombé sur <body> après un clic (Safari)
+      trapFocus(event, dialog);
+    } else {
+      relay(event);
+    }
+  }
+
+  const open = () => {
+    if (isOpen()) {
+      return;
+    }
+
+    dialog.setAttribute("open", "");
+    background = [...document.body.children].filter((element) => !element.contains(dialog));
+    setInert(background, true);
+    // L'attribut autofocus n'est pas appliqué hors <dialog> natif
+    (dialog.querySelector("[autofocus]") ?? dialog.querySelector(FOCUSABLE))?.focus();
+    document.addEventListener("keydown", handleKeydown);
+  };
+
+  return { open, close };
+}
+
+/* --- Plan du musée : ouverture et fermeture ------------------------------- */
 
 function initMuseumMap() {
   const toggle = document.querySelector("[data-plan-bouton]");
@@ -101,6 +359,8 @@ function initMuseumMap() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       shut();
+    } else if (event.key === "Tab" && isOpen() && !SUPPORTS_INERT) {
+      trapFocus(event, nav);
     }
   });
 

@@ -5,7 +5,7 @@
 // partagée seule.
 
 import { loadData, imageVariants, isPending, LOADING_ERROR } from "./data.js";
-import { revealOnScroll } from "./main.js";
+import { revealOnScroll, jumpBy, scrollUnderHeader } from "./main.js";
 
 // Largeur réellement occupée par l'image (voir .frise dans components.css)
 const IMAGE_SIZES =
@@ -13,7 +13,6 @@ const IMAGE_SIZES =
 const NUMERIC_YEAR = /^\d{3,4}$/;
 const MISSING_TEXT = "Document iconographique en cours d'acquisition";
 const TARGET_CLASS = "frise__article--cible";
-const FONT_TIMEOUT = 1000;
 // Espace (px) entre l'en-tête collant et l'étape visée par un lien partagé
 const SCROLL_GAP = 16;
 
@@ -230,7 +229,7 @@ function collapseFigure(figure) {
   const shift = anchor ? anchor.getBoundingClientRect().top - before : 0;
 
   if (shift !== 0) {
-    window.scrollBy({ top: shift, behavior: "instant" });
+    jumpBy({ top: shift });
   }
 }
 
@@ -325,15 +324,6 @@ function readHashId() {
 }
 
 /**
- * Attend les polices web (au plus FONT_TIMEOUT ms) : leur arrivée change la
- * hauteur des étapes et décalerait l'étape visée après le défilement.
- */
-function waitForFonts() {
-  const timeout = new Promise((resolve) => window.setTimeout(resolve, FONT_TIMEOUT));
-  return Promise.race([document.fonts?.ready, timeout]);
-}
-
-/**
  * Lien partagé vers une étape (#annee-1962) : la frise étant construite après
  * le chargement, le navigateur n'a pas pu s'y rendre seul, et :target ne
  * s'applique pas. Défilement immédiat (pour que l'apparition ne concerne que
@@ -349,14 +339,7 @@ async function scrollToRequestedStep(timeline) {
   }
 
   target.classList.add(TARGET_CLASS);
-  await waitForFonts();
-
-  // Calcul explicite plutôt que scrollIntoView : l'année doit apparaître
-  // sous l'en-tête collant, avec un peu d'air, quel que soit le navigateur.
-  const header = document.querySelector(".entete");
-  const offset = (header?.getBoundingClientRect().height ?? 0) + SCROLL_GAP;
-  const top = target.getBoundingClientRect().top + window.scrollY - offset;
-  window.scrollTo({ top, behavior: "instant" });
+  await scrollUnderHeader(target, SCROLL_GAP);
   window.addEventListener("hashchange", () => target.classList.remove(TARGET_CLASS), { once: true });
 }
 
