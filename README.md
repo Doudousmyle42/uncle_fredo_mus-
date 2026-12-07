@@ -670,6 +670,32 @@ outil de build) : toute modification doit être reportée partout.
 
 ## Page 404
 
+« Cette œuvre a été volée. Une enquête est en cours. »
+
+### Contenu
+
+- un titre unique (`h1`) et une introduction au ton de conservateur ;
+- un avis de recherche sur papier (bloc `.avis`) avec une fiche signalétique
+  (`.signalement`) : pièce recherchée, numéro d'inventaire, dernière adresse
+  connue, date du constat, signalement, récompense, puis le tampon
+  « Enquête en cours » (rouge cachet, posé sur `--papier` pour le contraste) ;
+- des sorties : bouton « Retour au Hall », plan des salles
+  (`index.html#titre-plan`), Collection permanente, Bureau du conservateur ;
+- l'en-tête, le plan et le pied de page habituels (comptes de `liens.json`).
+
+`main.js` (`initMissingNotice`) remplit deux champs :
+
+- **Dernière adresse connue** : l'adresse demandée (`location.pathname`,
+  décodée, abrégée au-delà de 80 caractères), insérée par `textContent`
+  uniquement, jamais par `innerHTML`. Ouverte directement (`/404.html`), la
+  page affiche « Non communiquée ».
+- **Constat de disparition** : la date du jour.
+
+La page porte `noindex` et ses balises Open Graph (`og:image` :
+`assets/img/og/404.jpg`, à déposer, et `og:url` en `[À REMPLIR : domaine]`).
+
+### Racine du site et `REPO_PATH`
+
 GitHub Pages sert `404.html` pour **toute** adresse introuvable, quelle que soit
 sa profondeur (`/salles/inconnue.html`, `/a/b/c`…), et le site sera publié sous
 un sous-chemin : `https://<compte>.github.io/uncle_fredo_mus-/`. Les chemins
@@ -678,7 +704,7 @@ relatifs habituels y cassent, puisqu'ils partiraient de l'adresse affichée.
 Solution retenue, sans outil de build : un petit script en tête de `404.html`
 
 1. calcule la racine du site : `/uncle_fredo_mus-/` si l'adresse commence par
-   ce sous-chemin, sinon `/` (en local ou sur un domaine personnalisé) ;
+   ce sous-chemin (sans tenir compte des majuscules), sinon `/` ;
 2. pose une balise `<base href="…">` vers cette racine ;
 3. écrit ensuite le favicon, les quatre CSS et `main.js` (écrits en dur dans le
    HTML, le navigateur les pré-chargerait depuis la mauvaise adresse, avant la
@@ -686,26 +712,71 @@ Solution retenue, sans outil de build : un petit script en tête de `404.html`
 
 Tous les chemins de `404.html` sont donc écrits **depuis la racine**, comme dans
 `index.html` (`css/…`, `salles/bureau.html`). `main.js` rattache les ancres
-(`#contenu`) à la page affichée, sinon elles mèneraient au Hall.
+(`#contenu`) à la page affichée, sinon elles mèneraient au Hall. Ne pas ajouter
+d'`<img src="…">` relative dans le `<body>` : le pré-chargeur la demanderait,
+lui aussi, avant la `<base>`.
 
-**À modifier si le dépôt est renommé** : la constante `REPO_PATH` dans
-`404.html`.
+**À modifier si le dépôt est renommé** : la constante `REPO_PATH` en tête de
+`404.html` (seul endroit à changer).
 
 ```js
 const REPO_PATH = "/uncle_fredo_mus-/";
 ```
 
-Sur un domaine personnalisé (site servi à la racine), rien à changer : le
-sous-chemin n'apparaît pas dans l'adresse et la racine `/` est utilisée.
+| Hébergement | Adresse type | Racine retenue | À faire |
+|---|---|---|---|
+| GitHub Pages (dépôt `uncle_fredo_mus-`) | `https://<compte>.github.io/uncle_fredo_mus-/a/b` | `/uncle_fredo_mus-/` | rien |
+| GitHub Pages, dépôt renommé | `https://<compte>.github.io/nouveau-nom/a/b` | `/nouveau-nom/` | `REPO_PATH = "/nouveau-nom/"` |
+| Domaine personnalisé ou Netlify | `https://domaine.com/a/b` | `/` | rien |
+| Local (`python -m http.server`, lancé à la racine du projet) | `http://localhost:8080/404.html` | `/` | rien |
+
+Le serveur local doit être lancé **depuis le dossier du projet** : servi depuis
+un dossier parent (`/fredo_musée/404.html`), la racine `/` ne correspond plus
+au site et la 404 s'affiche sans mise en forme.
+
+### Pourquoi `document.write`
+
+`document.write` est d'ordinaire déconseillé. Il est conservé ici car il est
+le seul moyen, sans build, d'obtenir à la fois :
+
+- une `<base>` posée **avant** que l'analyseur ne rencontre la moindre adresse ;
+- des feuilles de style **bloquantes pour le rendu**, comme sur les autres
+  pages. Des `<link>` créés par le DOM ne le sont pas : la page s'afficherait
+  un instant sans mise en forme. L'attribut `blocking="render"`, qui
+  corrigerait cela, n'existe ni dans Safari 15 ni dans Firefox 115.
+
+Les risques habituels ne s'appliquent pas : l'écriture a lieu pendant
+l'analyse (la page n'est pas effacée), le seul script écrit est un module du
+même site (non concerné par l'intervention de Chrome sur les scripts tiers
+bloquants) et les balises écrites ne contiennent que des constantes, jamais
+l'adresse visitée. Si `document.write` est refusé (politique de document,
+contexte XML), un repli crée les mêmes balises par le DOM et ajoute `main.js`
+à `DOMContentLoaded`.
+
+### Tester la 404 en local
+
+`python -m http.server` ne sert pas `404.html` pour les adresses inconnues (il
+affiche sa propre page d'erreur) :
+
+1. **Ouverture directe** : `python -m http.server 8080` à la racine du projet,
+   puis `http://localhost:8080/404.html`.
+2. **Adresse profonde inexistante** : `npx serve` sert `404.html`
+   automatiquement à la racine (`http://localhost:3000/salles/x/y/z.html`).
+   Pour simuler GitHub Pages sous `/uncle_fredo_mus-/`, utiliser un petit
+   serveur qui monte le site sous ce préfixe et renvoie `404.html` avec le
+   statut 404 pour tout chemin inconnu.
+3. Vérifier : mise en forme et favicon chargés, liens du plan et du pied de
+   page menant à des pages existantes, adresse demandée affichée dans l'avis,
+   aucune erreur en console hormis le « 404 (Not Found) » du document,
+   navigation au clavier (Tab, Échap sur le plan), affichage à 375 px.
 
 Limites connues :
 
-- sans JavaScript, la 404 s'affiche sans mise en forme (texte et liens lisibles) ;
+- sans JavaScript, la 404 s'affiche sans mise en forme ; sur une adresse
+  profonde, ses liens partent alors de l'adresse affichée et peuvent mener à
+  une autre 404 ;
 - la console affiche une erreur « 404 (Not Found) » pour le document lui-même :
-  c'est normal, c'est le statut renvoyé par le serveur ;
-- `python -m http.server` ne sert pas `404.html` pour les adresses inconnues
-  (il affiche sa propre page d'erreur) : en local, ouvrir `/404.html`
-  directement, ou utiliser `npx serve`, qui sert `404.html` automatiquement.
+  c'est normal, c'est le statut renvoyé par le serveur.
 
 ## Notes
 

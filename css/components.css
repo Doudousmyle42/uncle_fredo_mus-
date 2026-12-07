@@ -2,7 +2,8 @@
    components.css — bouton, tampon, billet, plan, cartel, filtres,
    galerie, visionneuse (lightbox), messages d'état, avis au public, frise,
    coupures de presse, visionneuse de presse, bobines de la cinémathèque,
-   formulaire de requête, coordonnées et registre des comptes (Bureau)
+   formulaire de requête, coordonnées et registre des comptes (Bureau),
+   lettre de la Réserve, avis de recherche de la page 404
    ========================================================================== */
 
 /* --- Bouton --------------------------------------------------------------- */
@@ -2505,5 +2506,123 @@ html:has(.presse) {
 
   .lettre__corps {
     font-size: 1.25rem;
+  }
+}
+
+/* --- Avis de recherche (page 404) -------------------------------------------
+   Mobile : avis de recherche, puis sorties (Hall, plan, Collection, Bureau).
+   Desktop (≥ 1024 px) : avis à gauche, sorties à droite.
+   La fiche signalétique est posée sur --papier (bloc .avis) : textes en
+   --encre-presse, liens sans --or-patine, illisible sur papier.
+
+   <div class="introuvable">
+     <section class="avis introuvable__avis">
+       <div class="avis__feuille">
+         <dl class="signalement">
+           <div class="signalement__ligne">
+             <dt class="signalement__terme">…</dt>
+             <dd class="signalement__valeur">…</dd>
+           </div>
+         </dl>
+       </div>
+     </section>
+     <nav class="introuvable__sorties">
+       <ul class="introuvable__liste"><li><a class="introuvable__lien">…</a></li></ul>
+     </nav>
+   </div>
+   -------------------------------------------------------------------------- */
+
+.introuvable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espace-5);
+}
+
+.signalement {
+  margin: 0 0 var(--espace-3);
+  border-top: 1px solid var(--sepia);
+}
+
+.signalement__ligne {
+  padding-block: var(--espace-1);
+  border-bottom: 1px solid var(--sepia);
+}
+
+.signalement__terme {
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--sepia-fonce);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.signalement__valeur {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+/* Adresse saisie par le visiteur : coupée n'importe où plutôt que déborder
+   (overflow-wrap: anywhere n'existe pas avant Safari 15.4) */
+.signalement__adresse {
+  font-family: var(--police-archive);
+  font-size: 1em;
+  word-break: break-all;
+}
+
+.signalement__lien {
+  color: var(--encre-presse);
+}
+
+.signalement__lien:hover {
+  color: var(--rouge-cachet);
+}
+
+.signalement__lien:focus-visible {
+  outline-color: var(--encre-presse);
+}
+
+.introuvable__titre {
+  margin-bottom: var(--espace-2);
+}
+
+.introuvable__consigne {
+  max-width: var(--largeur-texte);
+}
+
+.introuvable__actions {
+  margin-top: var(--espace-3);
+}
+
+.introuvable__liste {
+  display: grid;
+  gap: var(--espace-1);
+  margin: var(--espace-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cible tactile de 44 px minimum */
+.introuvable__lien {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-family: var(--police-archive);
+  font-size: 1rem;
+}
+
+@media (min-width: 768px) {
+  .signalement__ligne {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 1fr);
+    column-gap: var(--espace-2);
+    align-items: baseline;
+  }
+}
+
+@media (min-width: 1024px) {
+  .introuvable {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: var(--espace-5);
+    align-items: start;
   }
 }

@@ -8,11 +8,9 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0E0C0A">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=EB+Garamond:ital,wght@0,400;1,400&family=IM+Fell+English&family=IM+Fell+English+SC&family=Playfair+Display:ital,wght@0,700;1,400&display=swap">
-
   <!--
+    Racine du site : À LIRE AVANT TOUTE MODIFICATION (voir README, « Page 404 »).
+
     Cette page est servie par GitHub Pages pour TOUTE adresse introuvable, à
     n'importe quelle profondeur (/salles/inconnue.html, /a/b/c…). Les chemins
     relatifs ne peuvent donc pas partir de l'adresse affichée.
@@ -23,27 +21,78 @@
          main.js). Écrites directement dans le HTML, elles seraient
          pré-chargées depuis l'adresse affichée, avant la <base> (404 en console).
     Tous les chemins de cette page (ressources et liens) sont donc écrits depuis
-    la racine, comme dans index.html. Voir README, « Page 404 ».
+    la racine, comme dans index.html. Aucune <img src> relative dans le <body> :
+    le pré-chargeur du navigateur la demanderait, lui aussi, avant la <base>.
+
+    document.write est conservé volontairement : les feuilles de style ainsi
+    écrites restent bloquantes pour le rendu (pas de page blanche sans style),
+    ce que des <link> créés par le DOM ne garantissent pas sur Safari 15 et
+    Firefox 115 (pas d'attribut blocking="render"). Si document.write est
+    refusé (politique du document, contexte XML), les mêmes balises sont
+    créées par le DOM ; main.js est alors ajouté une fois la page analysée.
   -->
   <script>
     (() => {
-      // Sous-chemin du dépôt sur GitHub Pages : à modifier si le dépôt est renommé.
-      // Sur un domaine personnalisé ou en local, la racine est simplement « / ».
+      // Sous-chemin du dépôt sur GitHub Pages (https://<compte>.github.io/uncle_fredo_mus-/).
+      // À modifier si le dépôt est renommé, en gardant les barres obliques.
+      // Domaine personnalisé, Netlify ou serveur local : rien à changer, la
+      // racine « / » est retenue dès que l'adresse ne commence pas par ce chemin.
       const REPO_PATH = "/uncle_fredo_mus-/";
-      const root = window.location.pathname.startsWith(REPO_PATH) ? REPO_PATH : "/";
-      const stylesheets = ["base", "layout", "components", "effects"]
-        .map((name) => `<link rel="stylesheet" href="css/${name}.css">`)
-        .join("");
+      const STYLESHEETS = ["base", "layout", "components", "effects"];
 
-      // document.write : les feuilles restent bloquantes pour le rendu (pas de flash sans style)
-      document.write(
-        `<base href="${root}">` +
-        `<link rel="icon" href="favicon.svg" type="image/svg+xml">` +
-        stylesheets +
-        `<script type="module" src="js/main.js"><\/script>`
-      );
+      // Barres obliques normalisées : « uncle_fredo_mus- » devient « /uncle_fredo_mus-/ »
+      const prefix = `/${REPO_PATH}/`.replace(/\/+/g, "/");
+      const path = window.location.pathname.toLowerCase();
+      const root = path.startsWith(prefix.toLowerCase()) ? prefix : "/";
+
+      // Valeurs constantes uniquement : rien ne provient de l'adresse visitée
+      const resources = [
+        ["base", { href: root }],
+        ["link", { rel: "icon", href: "favicon.svg", type: "image/svg+xml" }],
+        ...STYLESHEETS.map((name) => ["link", { rel: "stylesheet", href: `css/${name}.css` }]),
+        ["script", { type: "module", src: "js/main.js" }],
+      ];
+
+      const toMarkup = ([tag, attributes]) => {
+        const list = Object.keys(attributes).map((name) => ` ${name}="${attributes[name]}"`).join("");
+        return `<${tag}${list}>${tag === "script" ? "<\/script>" : ""}`;
+      };
+
+      const toElement = ([tag, attributes]) => {
+        const element = document.createElement(tag);
+        Object.keys(attributes).forEach((name) => element.setAttribute(name, attributes[name]));
+        return element;
+      };
+
+      try {
+        document.write(resources.map(toMarkup).join(""));
+      } catch {
+        // Repli : un module ajouté par le DOM s'exécuterait avant la fin de
+        // l'analyse du <body> ; main.js attend donc DOMContentLoaded.
+        const elements = resources.map(toElement);
+        const script = elements.pop();
+        document.head.append(...elements);
+        document.addEventListener("DOMContentLoaded", () => document.head.append(script));
+      }
     })();
   </script>
+
+  <!-- Open Graph : [À REMPLIR : domaine définitif]. og:url et og:image exigent une URL absolue. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Les Archives de Fredo">
+  <meta property="og:title" content="Œuvre introuvable · Les Archives de Fredo">
+  <meta property="og:description" content="Cette œuvre a été volée. Une enquête est en cours. Le conservateur prie les visiteurs de ne pas toucher au cadre vide.">
+  <meta property="og:url" content="[À REMPLIR : domaine]/404.html">
+  <meta property="og:image" content="[À REMPLIR : domaine]/assets/img/og/404.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Avis de recherche d'une œuvre disparue, tamponné « Enquête en cours »">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=EB+Garamond:ital,wght@0,400;1,400&family=IM+Fell+English&family=IM+Fell+English+SC&family=Playfair+Display:ital,wght@0,700;1,400&display=swap">
 </head>
 <body class="page page--introuvable">
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -86,28 +135,77 @@
 
   <main id="contenu" class="salle salle--introuvable conteneur">
     <header class="salle__entete">
-      <p class="salle__numero">Erreur 404</p>
+      <p class="salle__numero">Erreur 404 · Salle des disparitions</p>
       <h1 class="salle__titre">Cette œuvre a été volée.</h1>
       <p class="salle__introduction">
-        Une enquête est en cours. La pièce demandée ne figure plus à l'inventaire ;
-        le conservateur a été prévenu et les gardiens fouillent les salles.
+        Une enquête est en cours. La pièce que vous demandez ne figure plus à
+        l'inventaire : le conservateur a été prévenu et les gardiens fouillent
+        les salles une à une.
       </p>
     </header>
 
-    <section class="avis" aria-labelledby="titre-avis">
-      <div class="avis__feuille">
-        <p class="avis__surtitre">Avis de recherche</p>
-        <h2 class="avis__titre" id="titre-avis">Œuvre disparue</h2>
-        <p class="avis__texte">
-          Signalement : un cadre vide, une adresse introuvable. Toute personne disposant
-          d'informations est priée de s'adresser au Bureau du conservateur.
+    <div class="introuvable">
+      <section class="avis introuvable__avis" aria-labelledby="titre-avis">
+        <div class="avis__feuille">
+          <p class="avis__surtitre">Avis de recherche</p>
+          <h2 class="avis__titre" id="titre-avis">Œuvre disparue</h2>
+
+          <dl class="signalement">
+            <div class="signalement__ligne">
+              <dt class="signalement__terme">Pièce recherchée</dt>
+              <dd class="signalement__valeur">Œuvre attribuée à Fredo. Titre, date et format inconnus.</dd>
+            </div>
+            <div class="signalement__ligne">
+              <dt class="signalement__terme">N° d'inventaire</dt>
+              <dd class="signalement__valeur">Illisible. La page du registre a été arrachée.</dd>
+            </div>
+            <div class="signalement__ligne">
+              <dt class="signalement__terme">Dernière adresse connue</dt>
+              <dd class="signalement__valeur">
+                <code class="signalement__adresse" data-adresse-demandee>Non communiquée</code>
+              </dd>
+            </div>
+            <div class="signalement__ligne">
+              <dt class="signalement__terme">Constat de disparition</dt>
+              <dd class="signalement__valeur">
+                <time data-date-constat>Ce jour</time>, à l'ouverture de la salle.
+              </dd>
+            </div>
+            <div class="signalement__ligne">
+              <dt class="signalement__terme">Signalement</dt>
+              <dd class="signalement__valeur">Un cadre vide, un clou intact, aucune trace d'effraction.</dd>
+            </div>
+            <div class="signalement__ligne">
+              <dt class="signalement__terme">Récompense</dt>
+              <dd class="signalement__valeur">La gratitude éternelle du conservateur.</dd>
+            </div>
+          </dl>
+
+          <p class="avis__texte">
+            Selon toute vraisemblance, l'œuvre a été emportée par un admirateur :
+            les sources concordent, les tirages de Fredo. ont toujours inspiré ce
+            genre de passion. Toute personne disposant d'informations est priée de
+            s'adresser au <a class="signalement__lien" href="salles/bureau.html">Bureau du conservateur</a>.
+          </p>
+          <p class="tampon avis__tampon">Enquête<br>en cours</p>
+        </div>
+      </section>
+
+      <nav class="introuvable__sorties" aria-labelledby="titre-sorties">
+        <h2 class="introuvable__titre" id="titre-sorties">Reprendre la visite</h2>
+        <p class="introuvable__consigne">
+          Les autres pièces sont à leur place. Le conservateur l'a vérifié deux fois.
         </p>
-        <p class="tampon avis__tampon">Enquête<br>en cours</p>
-      </div>
-      <p class="avis__actions">
-        <a class="bouton" href="index.html">Retour au Hall</a>
-      </p>
-    </section>
+        <p class="avis__actions introuvable__actions">
+          <a class="bouton" href="index.html">Retour au Hall</a>
+        </p>
+        <ul class="introuvable__liste" role="list">
+          <li><a class="introuvable__lien" href="index.html#titre-plan">Plan des salles</a></li>
+          <li><a class="introuvable__lien" href="salles/collection.html">Collection permanente</a></li>
+          <li><a class="introuvable__lien" href="salles/bureau.html">Signaler au Bureau du conservateur</a></li>
+        </ul>
+      </nav>
+    </div>
   </main>
 
   <footer class="pied">

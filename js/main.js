@@ -1,6 +1,7 @@
 // main.js — initialisation commune à toutes les pages :
 // plan du musée (menu mobile), fondu entre les salles, pied de page,
-// apparition au défilement, billet d'entrée du Hall et ancres de la page 404.
+// apparition au défilement, billet d'entrée du Hall, ancres et avis de
+// recherche de la page 404.
 
 import { loadData, isPending, isSafeUrl } from "./data.js";
 
@@ -414,6 +415,50 @@ function anchorFragmentLinksToPage() {
   });
 }
 
+/* --- Avis de recherche (page 404) ----------------------------------------- */
+
+// Au-delà, l'adresse demandée est abrégée : l'avis reste lisible à 375 px
+const MAX_ADDRESS_LENGTH = 80;
+
+/**
+ * Adresse demandée, décodée pour la lecture (« %C3%A9 » devient « é »).
+ * Une adresse mal encodée est affichée telle quelle.
+ * @returns {string}
+ */
+function requestedAddress() {
+  const raw = window.location.pathname;
+
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+/**
+ * Remplit l'avis de recherche : adresse demandée et date du constat.
+ * L'adresse vient du visiteur : elle est insérée par textContent uniquement.
+ * Ouverte directement (/404.html), la page garde « Non communiquée ».
+ */
+function initMissingNotice() {
+  const address = document.querySelector("[data-adresse-demandee]");
+  const date = document.querySelector("[data-date-constat]");
+  const path = requestedAddress();
+
+  if (address && !/\/404\.html$/i.test(path)) {
+    address.textContent =
+      path.length > MAX_ADDRESS_LENGTH ? `${path.slice(0, MAX_ADDRESS_LENGTH - 1)}…` : path;
+  }
+
+  if (date) {
+    const today = new Date();
+    const pad = (value) => String(value).padStart(2, "0");
+    // Date locale (toISOString donnerait la date UTC, décalée la nuit)
+    date.dateTime = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    date.textContent = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long" }).format(today);
+  }
+}
+
 /* --- Fondu au noir entre les salles --------------------------------------- */
 
 /** Lit --duree-fondu (base.css), en ms ou en s, pour rester synchronisé avec le CSS. */
@@ -673,4 +718,5 @@ initPageTransitions();
 renderYear();
 renderFooterLinks();
 initTicket();
+initMissingNotice();
 revealOnScroll(document.querySelectorAll("[data-apparition]"));
