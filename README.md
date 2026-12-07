@@ -33,7 +33,7 @@ npx serve
 ├── 404.html                « Cette œuvre a été volée » (voir « Page 404 »)
 ├── favicon.svg
 ├── salles/
-│   ├── legende.html        Salle I — La Légende (en travaux)
+│   ├── legende.html        Salle I — La Légende
 │   ├── presse.html         Salle II — Archives de presse (en travaux)
 │   ├── collection.html     Salle III — Collection permanente
 │   ├── cinematheque.html   Salle IV — Cinémathèque (en travaux)
@@ -42,11 +42,12 @@ npx serve
 ├── css/
 │   ├── base.css            reset, variables (palette, polices), typographie
 │   ├── layout.css          en-tête, plan du musée, pied de page, gabarit de salle
-│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis
+│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis, frise
 │   └── effects.css         grain, vignettage, fondus, animations
 ├── js/
 │   ├── main.js             commun à toutes les pages (plan, fondus, pied de page, billet)
 │   ├── data.js             chargement des JSON, chemins d'images, utilitaires
+│   ├── legende.js          frise chronologique de la Salle I
 │   └── collection.js       filtres par aile, galerie, visionneuse
 ├── data/
 │   ├── legende.json        entrées de la frise
@@ -122,6 +123,28 @@ guillemets doubles, virgule entre deux objets, pas de virgule après le dernier.
 }
 ```
 
+- **Ordre** : les étapes s'affichent exactement dans l'ordre du fichier (aucun
+  tri automatique). Pour insérer une étape, placer l'objet à l'endroit voulu
+  du tableau.
+- `annee` : texte libre, un nombre (`"1962"`) ou une mention (`"Date
+  inconnue"`, `"Aujourd'hui"`). Elle sert aussi d'adresse de partage :
+  `salles/legende.html#annee-1962`, `#annee-date-inconnue`,
+  `#annee-aujourd-hui` (minuscules, sans accent, espaces et apostrophes
+  remplacés par `-`). Si deux étapes ont la même année, la seconde reçoit
+  `-2` (`#annee-1962-2`). Changer l'année d'une étape change donc son lien.
+- `texte` : les mentions « Salle II, Archives de presse », « Salle III »,
+  « Salle IV » ou « Bureau du conservateur » deviennent automatiquement des
+  liens vers la salle correspondante.
+- `image` : voir « Convention d'images ». Tant que le fichier manque (ou que le
+  champ contient `[À REMPLIR`), une ligne discrète « Document iconographique en
+  cours d'acquisition » remplace l'image. Pour une étape volontairement sans
+  illustration, mettre `"image": ""` : rien n'est affiché.
+- `alt` : décrire l'image réelle. En attendant, le titre de l'étape est utilisé
+  et la console liste les années concernées.
+- `tampon` : texte court en capitales (« NON VÉRIFIÉ », « AUTHENTIFIÉ PAR
+  FREDO. »…), affiché sur une étiquette de papier. Laisser vide (`""`) pour
+  ne pas en mettre.
+
 ### Une coupure de presse (`data/presse.json`)
 
 ```json
@@ -182,7 +205,7 @@ console du navigateur (le titre de l'œuvre sert d'`alt` en attendant).
 
 ## Ajouter une salle
 
-Les salles I, II, IV, le Bureau et la Réserve existent déjà en version « en
+Les salles II, IV, le Bureau et la Réserve existent déjà en version « en
 travaux » : pour les ouvrir, remplacer le bloc `<section class="avis">` par le
 contenu réel. Pour créer une salle entièrement nouvelle :
 
@@ -207,7 +230,7 @@ contenu réel. Pour créer une salle entièrement nouvelle :
 
 ### Gabarit commenté
 
-Structure identique à `salles/legende.html` (version « en travaux ») : seuls
+Structure identique à une salle « en travaux » (ex. `salles/presse.html`) : seuls
 les textes sont remplacés par des indications, le `<svg>` du buste est abrégé
 et des commentaires sont ajoutés. Depuis
 `salles/`, tous les chemins vers la racine commencent par `../`. L'en-tête, le

@@ -1,6 +1,6 @@
 /* ==========================================================================
    components.css — bouton, tampon, billet, plan, cartel, filtres,
-   galerie, visionneuse (lightbox), messages d'état, avis au public
+   galerie, visionneuse (lightbox), messages d'état, avis au public, frise
    ========================================================================== */
 
 /* --- Bouton --------------------------------------------------------------- */
@@ -676,5 +676,280 @@
 @media (min-width: 768px) {
   .avis__feuille {
     padding: var(--espace-5) var(--espace-5) var(--espace-4);
+  }
+}
+
+/* --- Frise chronologique (Salle I) -----------------------------------------
+   Mobile et tablette : une colonne, la ligne du temps à gauche.
+   Desktop (≥ 1024 px) : ligne au centre, étapes alternées gauche / droite et
+   légèrement imbriquées. En dessous de 1024 px, une demi-colonne ferait moins
+   de 330 px : trop étroit pour un texte de 18 px et une image.
+
+   <ol class="frise" role="list" data-frise>
+     <li class="frise__etape">
+       <article class="frise__article" id="annee-1962">
+         <p class="frise__annee"><a class="frise__ancre" href="#annee-1962">…</a></p>
+         <div class="frise__carte">
+           <h2 class="frise__titre">…</h2>
+           <p class="frise__texte">…</p>
+           <figure class="frise__figure"><img class="frise__image"></figure>
+             (ou <p class="frise__absente"> si l'image manque)
+           <p class="frise__etiquette"><span class="tampon frise__tampon">…</span></p>
+         </div>
+       </article>
+     </li>
+   </ol>
+   -------------------------------------------------------------------------- */
+
+.frise {
+  --frise-retrait: 2rem;       /* espace réservé à gauche pour la ligne */
+  --frise-axe: 0.5rem;         /* position de la ligne dans ce retrait */
+  --frise-pastille: 0.875rem;  /* diamètre du repère */
+  --frise-annee-taille: 1.75rem;
+
+  position: relative;
+  padding-left: var(--frise-retrait);
+  /* Sécurité : le tampon pivoté ne doit jamais créer de défilement horizontal */
+  overflow-x: clip;
+}
+
+/* La ligne n'est tracée qu'une fois les étapes affichées (pas pendant le
+   message de chargement ou d'erreur). */
+.frise--chargee::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--frise-axe) - 1px);
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--sepia-fonce) 2rem,
+    var(--sepia-fonce) calc(100% - 4rem),
+    transparent
+  );
+}
+
+.frise > .etat {
+  margin-left: calc(var(--frise-retrait) * -1);
+}
+
+/* legende.js compense lui-même le décalage quand une image manquante se
+   replie ; l'ancrage natif du navigateur ferait la correction une seconde
+   fois et l'étape visée glisserait sous l'en-tête. */
+html:has(.frise) {
+  overflow-anchor: none;
+}
+
+/* Air entre l'en-tête collant et l'étape visée par un lien partagé
+   (le navigateur refait le défilement vers l'ancre à la fin du chargement) */
+.frise__article {
+  scroll-margin-top: var(--espace-2);
+}
+
+.frise__etape {
+  position: relative;
+  max-width: var(--largeur-texte);
+  padding-bottom: var(--espace-5);
+}
+
+.frise__etape:last-child {
+  padding-bottom: 0;
+}
+
+/* Repère (pastille) posé sur la ligne, à hauteur de l'année */
+.frise__etape::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--frise-annee-taille) * 0.6 - var(--frise-pastille) / 2);
+  left: calc(var(--frise-axe) - var(--frise-retrait) - var(--frise-pastille) / 2);
+  z-index: 1;
+  width: var(--frise-pastille);
+  height: var(--frise-pastille);
+  border-radius: 50%;
+  background-color: var(--or-patine);
+  /* Anneau couleur du fond : la pastille « coupe » la ligne */
+  box-shadow: 0 0 0 0.3rem var(--encre);
+}
+
+.frise__annee {
+  margin-bottom: var(--espace-1);
+  font-family: var(--police-archive);
+  font-weight: 700;
+  font-size: var(--frise-annee-taille);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+.frise__ancre {
+  color: var(--or-patine);
+  text-decoration: none;
+}
+
+.frise__ancre:hover {
+  color: var(--ivoire);
+  text-decoration: underline;
+}
+
+.frise__carte {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espace-2) var(--espace-2) var(--espace-3);
+  background-color: var(--charbon);
+  border: var(--filet);
+  transition: border-color 250ms ease;
+}
+
+/* Étape ouverte depuis un lien partagé (#annee-1962). La classe --cible est
+   posée par legende.js : à l'arrivée sur la page, la frise n'existe pas encore
+   et :target ne s'applique pas. */
+.frise__article:target .frise__carte,
+.frise__article--cible .frise__carte {
+  border-color: var(--or-patine);
+}
+
+.frise__titre {
+  margin-bottom: var(--espace-1);
+  font-size: clamp(1.375rem, 1.2rem + 0.9vw, 1.75rem);
+}
+
+.frise__texte {
+  font-size: 1em; /* texte courant : 16 px mobile, 18 px desktop */
+}
+
+/* Vraie image : placée en tête de carte, comme un tirage au-dessus de son
+   cartel. Format fixe 3:2 pour réserver la place avant chargement. */
+.frise__figure {
+  order: -1;
+  margin-bottom: var(--espace-2);
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background-color: var(--encre);
+}
+
+.frise__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Remplaçant compact : une ligne d'archive, pas un grand cadre vide */
+.frise__absente {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: var(--espace-1) 0 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed var(--sepia-fonce);
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ivoire);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.frise__absente-icone {
+  flex-shrink: 0;
+  width: 2rem;
+  color: var(--sepia);
+}
+
+/* Étiquette de papier façon étiquette de musée : le rouge cachet n'est lisible
+   que sur --papier (≈ 4,6:1 avec l'opacité 0,85 du tampon). L'œillet rappelle
+   une étiquette attachée à l'objet. */
+.frise__etiquette {
+  position: relative;
+  align-self: flex-end;
+  max-width: 100%;
+  margin: var(--espace-3) 0 0;
+  padding: 0.75rem 0.75rem 0.75rem 1.75rem;
+  background-color: var(--papier);
+  box-shadow: 0 0.4rem 0.8rem var(--encre);
+  transform: rotate(1.5deg);
+}
+
+.frise__etiquette::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0.6rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  border: 1px solid var(--sepia-fonce);
+  border-radius: 50%;
+  background-color: var(--charbon);
+}
+
+/* Rotation réduite : le tampon reste entièrement sur le papier */
+.frise__tampon {
+  font-size: 0.875rem;
+  transform: rotate(-3deg);
+}
+
+@media (min-width: 480px) {
+  .frise__carte {
+    padding: var(--espace-3);
+  }
+}
+
+@media (min-width: 768px) {
+  .frise {
+    --frise-retrait: 3rem;
+    --frise-axe: 0.75rem;
+    --frise-annee-taille: 2.125rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .frise {
+    --frise-pastille: 1rem;
+    --frise-annee-taille: 2.5rem;
+
+    padding-left: 0;
+  }
+
+  .frise--chargee::before {
+    left: calc(50% - 1px);
+  }
+
+  .frise > .etat {
+    margin-left: 0;
+  }
+
+  .frise__etape {
+    width: 50%;
+    max-width: none;
+  }
+
+  /* Imbrication : chaque étape remonte à côté de la précédente (côté opposé).
+     6 rem : sans risque tant qu'une étape mesure plus de 12 rem (année,
+     titre et deux lignes de texte suffisent). */
+  .frise__etape + .frise__etape {
+    margin-top: calc(var(--espace-5) * -2);
+  }
+
+  .frise__etape:nth-child(odd) {
+    padding-right: var(--espace-5);
+  }
+
+  .frise__etape:nth-child(odd)::before {
+    left: auto;
+    right: calc(var(--frise-pastille) / -2);
+  }
+
+  .frise__etape:nth-child(odd) .frise__annee {
+    text-align: right;
+  }
+
+  .frise__etape:nth-child(even) {
+    margin-left: 50%;
+    padding-left: var(--espace-5);
+  }
+
+  .frise__etape:nth-child(even)::before {
+    left: calc(var(--frise-pastille) / -2);
   }
 }

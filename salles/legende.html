@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../css/effects.css">
 
   <script type="module" src="../js/main.js"></script>
-  <!-- [À REMPLIR : module de la salle, ex. ../js/legende.js (phase 3)] -->
+  <script type="module" src="../js/legende.js"></script>
 </head>
 <body class="page page--legende">
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -82,22 +82,25 @@
         peinent encore à contenir. Les dates exposées ont été établies par le conservateur.
         Elles ne souffrent aucune contestation.
       </p>
+      <p>
+        Les étapes sont présentées dans l'ordre arrêté par le conservateur. Certaines
+        d'entre elles, trop anciennes ou trop récentes, échappent au calendrier : elles
+        figurent néanmoins à leur juste place.
+      </p>
     </header>
 
-    <section class="avis" aria-labelledby="titre-avis">
-      <div class="avis__feuille">
-        <p class="avis__surtitre">Avis au public</p>
-        <h2 class="avis__titre" id="titre-avis">Salle en cours d'aménagement</h2>
-        <p class="avis__texte">
-          Les historiens achèvent le classement des sources. La frise sera présentée
-          au public à l'issue de leurs travaux.
-        </p>
-        <p class="tampon avis__tampon">Fermé pour<br>réaménagement</p>
-      </div>
-      <p class="avis__actions">
-        <a class="bouton" href="../index.html#titre-plan">Retour au plan du musée</a>
+    <ol class="frise" role="list" aria-label="Chronologie de la légende" data-frise>
+      <li class="etat">Le conservateur déroule la frise…</li>
+    </ol>
+
+    <aside class="salle__appel" aria-labelledby="titre-suite">
+      <h2 id="titre-suite">Poursuivre la visite</h2>
+      <p>
+        La presse de chaque époque a rendu compte de ces événements. Les coupures
+        originales sont conservées dans la salle voisine.
       </p>
-    </section>
+      <a class="bouton" href="presse.html">Salle II — Archives de presse</a>
+    </aside>
   </main>
 
   <footer class="pied">
