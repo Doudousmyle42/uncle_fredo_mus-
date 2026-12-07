@@ -69,6 +69,23 @@
   to { opacity: 0; }
 }
 
+/* --- Frémissement du buste (déclencheur caché de la Réserve) -------------
+   Posé par easter-eggs.js à chaque clic sur le buste du logo.
+   -------------------------------------------------------------------------- */
+
+.entete__buste--fremit {
+  transform-origin: 50% 90%;
+  animation: buste-fremit 320ms ease-out;
+}
+
+@keyframes buste-fremit {
+  0%   { transform: rotate(0); }
+  25%  { transform: rotate(-7deg); }
+  50%  { transform: rotate(5deg); }
+  75%  { transform: rotate(-2deg); }
+  100% { transform: rotate(0); }
+}
+
 /* --- Apparition du billet ------------------------------------------------- */
 
 .billet {
@@ -109,7 +126,8 @@
 
   .page,
   .page--sortie,
-  .billet {
+  .billet,
+  .entete__buste--fremit {
     animation: none;
   }
 

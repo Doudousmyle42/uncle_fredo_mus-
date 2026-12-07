@@ -1,9 +1,12 @@
 // main.js — initialisation commune à toutes les pages :
 // plan du musée (menu mobile), fondu entre les salles, pied de page,
 // apparition au défilement, billet d'entrée du Hall, ancres et avis de
-// recherche de la page 404.
+// recherche de la page 404. Active aussi les déclencheurs cachés de la
+// Réserve (easter-eggs.js) : toutes les pages chargent main.js, y compris la
+// 404 (écrit par document.write), ce qui évite une balise de plus par page.
 
 import { loadData, isPending, isSafeUrl } from "./data.js";
+import { initEasterEggs } from "./easter-eggs.js";
 
 // Doit correspondre au point de bascule de la navigation dans layout.css
 const DESKTOP_QUERY = "(min-width: 1024px)";
@@ -492,6 +495,23 @@ function isInternalNavigation(link, event) {
   return url.origin === window.location.origin && !samePage;
 }
 
+/**
+ * Quitte la page vers une adresse du site, avec le fondu au noir de
+ * --duree-fondu. Sans fondu si le visiteur a demandé moins d'animations.
+ * @param {string} href adresse absolue
+ */
+function leavePage(href) {
+  if (reducedMotion.matches) {
+    window.location.href = href;
+    return;
+  }
+
+  document.body.classList.add("page--sortie");
+  window.setTimeout(() => {
+    window.location.href = href;
+  }, readFadeDuration());
+}
+
 function initPageTransitions() {
   document.addEventListener("click", (event) => {
     const link = event.target.closest("a[href]");
@@ -501,10 +521,7 @@ function initPageTransitions() {
     }
 
     event.preventDefault();
-    document.body.classList.add("page--sortie");
-    window.setTimeout(() => {
-      window.location.href = link.href;
-    }, readFadeDuration());
+    leavePage(link.href);
   });
 
   // Retour arrière (cache du navigateur) : on rallume la page
@@ -709,6 +726,16 @@ function initTicket() {
   });
 }
 
+/* --- Déclencheurs de la Réserve ------------------------------------------ */
+
+/**
+ * Interface occupée : plan plein écran ou fenêtre modale ouverte (natif ou
+ * repli de createModal). Les déclencheurs cachés y sont ignorés.
+ */
+function isInterfaceBusy() {
+  return document.querySelector(".plan-nav--ouvert, dialog[open], .visionneuse--repli[open]") !== null;
+}
+
 /* --- Initialisation ------------------------------------------------------- */
 
 anchorFragmentLinksToPage();
@@ -720,3 +747,4 @@ renderFooterLinks();
 initTicket();
 initMissingNotice();
 revealOnScroll(document.querySelectorAll("[data-apparition]"));
+initEasterEggs({ isTyping, isBusy: isInterfaceBusy, leavePage });

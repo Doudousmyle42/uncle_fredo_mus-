@@ -51,7 +51,10 @@
   width: 2.25rem;
   color: var(--or-patine);
   cursor: default;
+  -webkit-user-select: none; /* Safari 15 */
   user-select: none;
+  /* Tapes rapprochées (déclencheur de la Réserve) sans zoom au double toucher */
+  touch-action: manipulation;
 }
 
 .entete__marque {

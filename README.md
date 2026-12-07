@@ -46,6 +46,7 @@ npx serve
 │   └── effects.css         grain, vignettage, fondus, animations
 ├── js/
 │   ├── main.js             commun à toutes les pages (plan, fondus, pied de page, billet)
+│   ├── easter-eggs.js      déclencheurs cachés de la Réserve (importé par main.js)
 │   ├── data.js             chargement des JSON, chemins d'images, utilitaires
 │   ├── legende.js          frise chronologique de la Salle I
 │   ├── presse.js           coupures de presse et lecture en grand de la Salle II
@@ -668,6 +669,78 @@ outil de build) : toute modification doit être reportée partout.
 </html>
 ```
 
+## Effets et salle secrète
+
+### Accès à la Réserve
+
+La Réserve (`salles/reserve.html`) n'apparaît dans aucun menu. Trois accès :
+
+1. **Cinq clics sur le buste** du logo, dans l'en-tête, en moins de 2,5 s
+   (fenêtre glissante : ce sont les 5 derniers clics qui comptent). Le buste
+   frémit à chaque clic. Il n'est pas un lien : il est posé à côté du lien
+   « Les Archives de Fredo ». Ses clics ne mènent donc nulle part avant le
+   cinquième, et le lien du logo reste un lien normal (clic, toucher, Entrée).
+2. **Taper « FREDO »** au clavier, sur n'importe quelle page, majuscules ou
+   minuscules. Le mot est oublié après 2 s sans frappe. Il est ignoré :
+   - pendant la saisie dans un champ (formulaire du Bureau) ;
+   - avec Alt, Ctrl ou Cmd enfoncé ;
+   - quand une visionneuse ou le plan plein écran est ouvert.
+3. **Adresse directe** : `salles/reserve.html`, à partager telle quelle.
+
+Avant le départ, une annonce est lue par les lecteurs d'écran (« Accès à la
+réserve autorisé… »), puis la page s'éteint avec le fondu habituel. Sur la
+Réserve elle-même, les déclencheurs ne font rien.
+
+Le code est dans `js/easter-eggs.js`, importé par `js/main.js` : toutes les
+pages en profitent, la 404 comprise, sans balise supplémentaire. L'adresse de
+la Réserve est calculée depuis l'emplacement du script et non depuis la page :
+elle reste juste depuis le Hall, les salles et la 404 (balise `<base>`).
+
+**Modifier les déclencheurs** : en tête de `js/easter-eggs.js`.
+
+| Constante | Valeur | Rôle |
+|---|---|---|
+| `SECRET_WORD` | `"FREDO"` | mot à taper (lettres et chiffres, en majuscules) |
+| `KEY_PAUSE` | `2000` | pause (ms) au-delà de laquelle le mot est oublié |
+| `CLICKS_REQUIRED` | `5` | nombre de clics sur le buste |
+| `CLICK_WINDOW` | `2500` | délai (ms) dans lequel ces clics doivent tenir |
+| `ANNOUNCEMENT` | texte | annonce lue avant le départ |
+
+**Désactiver les déclencheurs** : dans `js/main.js`, supprimer la ligne
+`initEasterEggs(...)` en fin de fichier (et l'import correspondant). La Réserve
+reste accessible par son adresse.
+
+### Ambiance (`css/effects.css`)
+
+- **Grain de film** : pseudo-élément `body::after`, fixe, `z-index: 90`
+  (au-dessus de l'en-tête à 50, sous le lien d'évitement à 100 et la
+  visionneuse de repli à 110), `pointer-events: none` : il ne capte aucun
+  clic. Texture SVG (bruit `feTurbulence`) écrite dans le CSS : aucune image
+  à télécharger. Le bruit est calculé une seule fois ; l'animation ne fait que
+  déplacer la couche (`transform` en `steps(4)`), sans filtre recalculé à
+  chaque image, ce qui ménage les téléphones. Opacité `0.07` (maximum
+  autorisé : `0.08`) ; même dans le pire cas, le texte courant reste au-dessus
+  du seuil de contraste AA. Pour l'atténuer, baisser `opacity` ; pour le
+  supprimer, retirer le bloc `.page::after`.
+- **Vignettage** : `body::before`, dégradé radial vers `--encre`.
+- **Fondu au noir** entre les salles : sortie de 400 ms (`--duree-fondu`
+  dans `base.css`, relue par `main.js`), entrée plus courte (`--duree-entree`,
+  250 ms) pour ne pas retarder l'affichage. Les déclencheurs de la Réserve
+  utilisent le même fondu.
+- **Billet d'entrée** (Hall) : apparition, numéro de série aléatoire, puis au
+  compostage talon déchiré et tampon « Entrée validée ».
+- **Frémissement du buste** : `.entete__buste--fremit`.
+
+### Mouvement réduit
+
+Quand le visiteur a activé « Réduire les animations » dans son système
+(`prefers-reduced-motion: reduce`), tout mouvement est coupé : grain figé,
+pas de frémissement, pas d'apparition du billet ni de déchirure animée, pas
+d'apparition au défilement, changement de page sans fondu. Les déclencheurs
+de la Réserve fonctionnent toujours. Toute nouvelle animation doit être
+ajoutée au bloc `@media (prefers-reduced-motion: reduce)` en fin
+d'`effects.css` (le bloc de `base.css` sert de filet de sécurité).
+
 ## Page 404
 
 « Cette œuvre a été volée. Une enquête est en cours. »
@@ -786,9 +859,8 @@ Limites connues :
 - Le composant `.avis` (feuille de papier, tampon, bouton de retour) sert aux
   salles en travaux et à l'avis de recherche de la 404.
 - La Réserve (`salles/reserve.html`) n'est liée nulle part et porte
-  `noindex`. Ses déclencheurs cachés (5 clics sur le buste, « FREDO » au
-  clavier) arrivent en phase 4 ; en attendant, elle n'est accessible que par
-  son adresse directe.
+  `noindex`. On y entre par ses déclencheurs cachés ou par son adresse
+  directe (voir « Effets et salle secrète »).
 - `data/reserve.json`, `js/reserve.js`, `js/bobines.js` et `js/oeuvres.js`
   ne figurent pas dans l'arborescence du cahier des charges (`CLAUDE.md`
   §3.4) : ils ont été ajoutés pour la Réserve (contenu modifiable sans
