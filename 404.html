@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Œuvre introuvable · Les Archives de Fredo</title>
+  <meta name="description" content="Cette œuvre a été volée. Une enquête est en cours.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0E0C0A">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=EB+Garamond:ital,wght@0,400;1,400&family=IM+Fell+English&family=IM+Fell+English+SC&family=Playfair+Display:ital,wght@0,700;1,400&display=swap">
+
+  <!--
+    Cette page est servie par GitHub Pages pour TOUTE adresse introuvable, à
+    n'importe quelle profondeur (/salles/inconnue.html, /a/b/c…). Les chemins
+    relatifs ne peuvent donc pas partir de l'adresse affichée.
+    Le script ci-dessous :
+      1. calcule la racine du site (sous-chemin du dépôt ou « / ») ;
+      2. pose une balise <base> vers cette racine ;
+      3. écrit ensuite les liens vers les ressources locales (favicon, CSS,
+         main.js). Écrites directement dans le HTML, elles seraient
+         pré-chargées depuis l'adresse affichée, avant la <base> (404 en console).
+    Tous les chemins de cette page (ressources et liens) sont donc écrits depuis
+    la racine, comme dans index.html. Voir README, « Page 404 ».
+  -->
+  <script>
+    (() => {
+      // Sous-chemin du dépôt sur GitHub Pages : à modifier si le dépôt est renommé.
+      // Sur un domaine personnalisé ou en local, la racine est simplement « / ».
+      const REPO_PATH = "/uncle_fredo_mus-/";
+      const root = window.location.pathname.startsWith(REPO_PATH) ? REPO_PATH : "/";
+      const stylesheets = ["base", "layout", "components", "effects"]
+        .map((name) => `<link rel="stylesheet" href="css/${name}.css">`)
+        .join("");
+
+      // document.write : les feuilles restent bloquantes pour le rendu (pas de flash sans style)
+      document.write(
+        `<base href="${root}">` +
+        `<link rel="icon" href="favicon.svg" type="image/svg+xml">` +
+        stylesheets +
+        `<script type="module" src="js/main.js"><\/script>`
+      );
+    })();
+  </script>
+</head>
+<body class="page page--introuvable">
+  <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="entete">
+    <div class="conteneur entete__barre">
+      <span class="entete__buste" data-buste aria-hidden="true">
+        <svg viewBox="0 0 48 60" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 6c6-3 14 0 15 8 1 3 0 5 2 8l-2 1c1 2 0 3-1 3 1 2-1 4-4 3-1 3-2 5-1 7" />
+          <path d="M21 6c-5 2-8 8-6 15 1 3 3 5 4 7" />
+          <path d="M18 9c2-2 4-1 5 0M16 13c2-2 4-1 5 1M15 17c2-1 4 0 4 2M22 7c2-1 4 0 5 1" />
+          <path d="M22 17c2-1 3 1 2 3s-2 2-2 0" />
+          <path d="M19 28c0 3-1 5-3 7M31 36c2 1 3 2 3 3" />
+          <path d="M8 46c1-6 6-10 10-11 4-1 9 0 12 1 6 2 10 6 10 10z" />
+          <path d="M15 38c2 3 2 6 1 8M22 37c1 3 2 6 1 9M29 38c1 3 3 5 5 8" />
+          <path d="M12 46h24v4H12zM9 50h30v5H9z" />
+          <path d="M33 10l2 2M34 14l2 1M27 24l2 1M26 27l2 1M35 41l2 2M37 44l1 1" stroke-width="0.9" />
+        </svg>
+      </span>
+      <a class="entete__marque" href="index.html">Les Archives<br>de Fredo</a>
+
+      <button class="entete__bouton-plan" type="button" aria-expanded="false" aria-controls="plan-nav" data-plan-bouton>
+        Plan du musée
+      </button>
+
+      <nav class="plan-nav" id="plan-nav" aria-label="Plan du musée" data-plan-nav>
+        <p class="plan-nav__titre">Plan du musée</p>
+        <ul class="plan-nav__liste" role="list">
+          <li><a class="plan-nav__lien" href="index.html"><span class="plan-nav__numero">—</span>Hall</a></li>
+          <li><a class="plan-nav__lien" href="salles/legende.html"><span class="plan-nav__numero">I</span>La Légende</a></li>
+          <li><a class="plan-nav__lien" href="salles/presse.html"><span class="plan-nav__numero">II</span>Archives de presse</a></li>
+          <li><a class="plan-nav__lien" href="salles/collection.html"><span class="plan-nav__numero">III</span>Collection</a></li>
+          <li><a class="plan-nav__lien" href="salles/cinematheque.html"><span class="plan-nav__numero">IV</span>Cinémathèque</a></li>
+          <li><a class="plan-nav__lien" href="salles/bureau.html"><span class="plan-nav__numero">✒</span>Bureau du conservateur</a></li>
+        </ul>
+        <button class="plan-nav__fermer" type="button" data-plan-fermer>Fermer le plan</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu" class="salle salle--introuvable conteneur">
+    <header class="salle__entete">
+      <p class="salle__numero">Erreur 404</p>
+      <h1 class="salle__titre">Cette œuvre a été volée.</h1>
+      <p class="salle__introduction">
+        Une enquête est en cours. La pièce demandée ne figure plus à l'inventaire ;
+        le conservateur a été prévenu et les gardiens fouillent les salles.
+      </p>
+    </header>
+
+    <section class="avis" aria-labelledby="titre-avis">
+      <div class="avis__feuille">
+        <p class="avis__surtitre">Avis de recherche</p>
+        <h2 class="avis__titre" id="titre-avis">Œuvre disparue</h2>
+        <p class="avis__texte">
+          Signalement : un cadre vide, une adresse introuvable. Toute personne disposant
+          d'informations est priée de s'adresser au Bureau du conservateur.
+        </p>
+        <p class="tampon avis__tampon">Enquête<br>en cours</p>
+      </div>
+      <p class="avis__actions">
+        <a class="bouton" href="index.html">Retour au Hall</a>
+      </p>
+    </section>
+  </main>
+
+  <footer class="pied">
+    <div class="conteneur pied__grille">
+      <div>
+        <p class="pied__devise">Photographie, Films &amp; Good Vibes.</p>
+        <p class="pied__mention">Musée conçu et offert par Doudou.</p>
+      </div>
+      <div>
+        <p class="pied__titre">Correspondance</p>
+        <ul class="pied__comptes" data-liens-pied>
+          <li><a href="salles/bureau.html">Bureau du conservateur</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="pied__titre">Mentions</p>
+        <p class="pied__mention">© <span data-annee>2026</span> Fredo. Tous droits réservés, y compris ceux du soleil.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

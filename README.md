@@ -30,15 +30,19 @@ npx serve
 ```
 .
 ├── index.html              Hall d'entrée
-├── 404.html                (phase suivante)
+├── 404.html                « Cette œuvre a été volée » (voir « Page 404 »)
 ├── favicon.svg
 ├── salles/
+│   ├── legende.html        Salle I — La Légende (en travaux)
+│   ├── presse.html         Salle II — Archives de presse (en travaux)
 │   ├── collection.html     Salle III — Collection permanente
-│   └── …                   legende, presse, cinematheque, bureau, reserve (phases suivantes)
+│   ├── cinematheque.html   Salle IV — Cinémathèque (en travaux)
+│   ├── bureau.html         Bureau du conservateur (en travaux)
+│   └── reserve.html        Réserve, salle secrète non liée (en travaux, noindex)
 ├── css/
 │   ├── base.css            reset, variables (palette, polices), typographie
 │   ├── layout.css          en-tête, plan du musée, pied de page, gabarit de salle
-│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse
+│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis
 │   └── effects.css         grain, vignettage, fondus, animations
 ├── js/
 │   ├── main.js             commun à toutes les pages (plan, fondus, pied de page, billet)
@@ -52,8 +56,17 @@ npx serve
 │   └── liens.json          comptes et contact (pied de page, bureau)
 └── assets/
     ├── icons/              icônes style gravure (SVG)
-    └── img/                photos (collection/, presse/, legende/, films/, og/)
+    ├── img/
+    │   ├── collection/     vraies photos de Fred (WebP)
+    │   ├── presse/         montages et coupures
+    │   ├── legende/        images de la frise
+    │   ├── films/          affiches des films
+    │   └── og/             images de partage 1200 × 630, une par page
+    └── textures/           vide (voir « Notes »)
 ```
+
+Les dossiers vides contiennent un fichier `.gitkeep` pour que git les conserve.
+Il peut être supprimé dès que le dossier reçoit un vrai fichier.
 
 ## Ajouter du contenu
 
@@ -167,12 +180,39 @@ grep -rn "À REMPLIR" --include=*.html --include=*.json .
 Les textes alternatifs manquants de la collection sont aussi listés dans la
 console du navigateur (le titre de l'œuvre sert d'`alt` en attendant).
 
-## Créer une nouvelle salle
+## Ajouter une salle
 
-Copier `salles/collection.html`, puis adapter le `<title>`, la description,
-les balises Open Graph et le contenu de `<main>`. Depuis `salles/`, tous les
-chemins vers la racine commencent par `../`. Gabarit commenté de l'en-tête, du
-plan et du pied de page :
+Les salles I, II, IV, le Bureau et la Réserve existent déjà en version « en
+travaux » : pour les ouvrir, remplacer le bloc `<section class="avis">` par le
+contenu réel. Pour créer une salle entièrement nouvelle :
+
+1. Copier une page de `salles/` (ou le gabarit ci-dessous, en recopiant le
+   `<svg>` du buste) sous le nouveau nom (minuscules, sans accent).
+2. Adapter le `<title>`, `description`, `og:title`, `og:description`,
+   `og:url`, `og:image` et `og:image:alt`.
+3. Changer la classe du `<body>` (`page page--nom`) et du `<main>`
+   (`salle salle--nom conteneur`).
+4. Dans le plan, déplacer `aria-current="page"` sur le lien de la salle (aucun
+   lien courant pour une page non listée, comme la Réserve).
+5. Si la salle doit figurer au plan : ajouter le lien dans le `<nav>` de
+   **toutes** les pages (`index.html`, `404.html` et chaque fichier de
+   `salles/`) et une carte dans le plan du Hall (`index.html`).
+6. Écrire le numéro, le titre et l'introduction dans `salle__entete`, puis le
+   contenu (ou le bloc `avis` en attendant).
+7. Si la salle a un module JS : créer `js/nom.js` et ajouter
+   `<script type="module" src="../js/nom.js"></script>` sous `main.js`.
+8. Déposer l'image de partage `assets/img/og/nom.jpg` (1200 × 630).
+9. Vérifier : ouverture à 375 px puis en desktop, aucune erreur en console,
+   navigation au clavier (Tab, Échap sur le plan).
+
+### Gabarit commenté
+
+Structure identique à `salles/legende.html` (version « en travaux ») : seuls
+les textes sont remplacés par des indications, le `<svg>` du buste est abrégé
+et des commentaires sont ajoutés. Depuis
+`salles/`, tous les chemins vers la racine commencent par `../`. L'en-tête, le
+plan et le pied de page sont dupliqués dans chaque page (site statique, sans
+outil de build) : toute modification doit être reportée partout.
 
 ```html
 <!DOCTYPE html>
@@ -182,20 +222,21 @@ plan et du pied de page :
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Titre partagé : « Salle N — Nom · Les Archives de Fredo » -->
   <title>Salle I — La Légende · Les Archives de Fredo</title>
-  <meta name="description" content="[À REMPLIR : description de la salle]">
+  <meta name="description" content="Description de la salle pour les moteurs de recherche.">
+  <!-- Page non référencée (Réserve) : ajouter <meta name="robots" content="noindex"> -->
   <meta name="theme-color" content="#0E0C0A">
 
-  <!-- Open Graph : og:url et og:image exigent une URL absolue -->
+  <!-- Open Graph : [À REMPLIR : domaine définitif]. og:url et og:image exigent une URL absolue. -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="Les Archives de Fredo">
   <meta property="og:title" content="Salle I — La Légende · Les Archives de Fredo">
-  <meta property="og:description" content="[À REMPLIR : description de partage]">
+  <meta property="og:description" content="Description de partage.">
   <meta property="og:url" content="[À REMPLIR : domaine]/salles/legende.html">
   <meta property="og:image" content="[À REMPLIR : domaine]/assets/img/og/legende.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="[À REMPLIR : description de l'image de partage]">
+  <meta property="og:image:alt" content="Description de l'image de partage">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -210,9 +251,9 @@ plan et du pied de page :
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/effects.css">
 
-  <!-- main.js sur toutes les pages ; ajouter ensuite le module de la salle -->
+  <!-- main.js sur toutes les pages ; le module de la salle se place juste dessous -->
   <script type="module" src="../js/main.js"></script>
-  <script type="module" src="../js/legende.js"></script>
+  <!-- [À REMPLIR : module de la salle, ex. ../js/legende.js (phase 3)] -->
 </head>
 <!-- La classe « page » active le grain, le vignettage et les fondus -->
 <body class="page page--legende">
@@ -220,7 +261,7 @@ plan et du pied de page :
 
   <header class="entete">
     <div class="conteneur entete__barre">
-      <!-- Buste : copier le <svg> de salles/collection.html à l'identique -->
+      <!-- Buste : copier le <svg> d'une page existante à l'identique -->
       <span class="entete__buste" data-buste aria-hidden="true"><!-- svg du buste --></span>
       <a class="entete__marque" href="../index.html">Les Archives<br>de Fredo</a>
 
@@ -244,14 +285,30 @@ plan et du pied de page :
     </div>
   </header>
 
-  <main id="contenu" class="salle conteneur">
+  <main id="contenu" class="salle salle--legende conteneur">
     <header class="salle__entete">
       <p class="salle__numero">Salle I</p>
       <h1 class="salle__titre">La Légende</h1>
-      <p class="salle__introduction">[À REMPLIR : introduction du conservateur]</p>
+      <p class="salle__introduction">
+        Une ou deux phrases du conservateur, au vouvoiement.
+      </p>
     </header>
 
-    <!-- Contenu de la salle -->
+    <!-- Bloc « en travaux » (composant .avis, components.css) : à remplacer
+         par le contenu de la salle. Le tampon reste sur fond --papier. -->
+    <section class="avis" aria-labelledby="titre-avis">
+      <div class="avis__feuille">
+        <p class="avis__surtitre">Avis au public</p>
+        <h2 class="avis__titre" id="titre-avis">Salle en cours d'aménagement</h2>
+        <p class="avis__texte">
+          Une phrase sobre sur les travaux en cours.
+        </p>
+        <p class="tampon avis__tampon">Fermé pour<br>réaménagement</p>
+      </div>
+      <p class="avis__actions">
+        <a class="bouton" href="../index.html#titre-plan">Retour au plan du musée</a>
+      </p>
+    </section>
   </main>
 
   <footer class="pied">
@@ -277,10 +334,56 @@ plan et du pied de page :
 </html>
 ```
 
+## Page 404
+
+GitHub Pages sert `404.html` pour **toute** adresse introuvable, quelle que soit
+sa profondeur (`/salles/inconnue.html`, `/a/b/c`…), et le site sera publié sous
+un sous-chemin : `https://<compte>.github.io/uncle_fredo_mus-/`. Les chemins
+relatifs habituels y cassent, puisqu'ils partiraient de l'adresse affichée.
+
+Solution retenue, sans outil de build : un petit script en tête de `404.html`
+
+1. calcule la racine du site : `/uncle_fredo_mus-/` si l'adresse commence par
+   ce sous-chemin, sinon `/` (en local ou sur un domaine personnalisé) ;
+2. pose une balise `<base href="…">` vers cette racine ;
+3. écrit ensuite le favicon, les quatre CSS et `main.js` (écrits en dur dans le
+   HTML, le navigateur les pré-chargerait depuis la mauvaise adresse, avant la
+   `<base>`, avec des erreurs 404 en console).
+
+Tous les chemins de `404.html` sont donc écrits **depuis la racine**, comme dans
+`index.html` (`css/…`, `salles/bureau.html`). `main.js` rattache les ancres
+(`#contenu`) à la page affichée, sinon elles mèneraient au Hall.
+
+**À modifier si le dépôt est renommé** : la constante `REPO_PATH` dans
+`404.html`.
+
+```js
+const REPO_PATH = "/uncle_fredo_mus-/";
+```
+
+Sur un domaine personnalisé (site servi à la racine), rien à changer : le
+sous-chemin n'apparaît pas dans l'adresse et la racine `/` est utilisée.
+
+Limites connues :
+
+- sans JavaScript, la 404 s'affiche sans mise en forme (texte et liens lisibles) ;
+- la console affiche une erreur « 404 (Not Found) » pour le document lui-même :
+  c'est normal, c'est le statut renvoyé par le serveur ;
+- `python -m http.server` ne sert pas `404.html` pour les adresses inconnues
+  (il affiche sa propre page d'erreur) : en local, ouvrir `/404.html`
+  directement, ou utiliser `npx serve`, qui sert `404.html` automatiquement.
+
 ## Notes
 
 - Le grain de film est un SVG (bruit fractal) généré directement dans
-  `css/effects.css` : il n'y a pas de dossier `assets/textures`.
+  `css/effects.css` : le dossier `assets/textures` reste vide (il est prévu par
+  le cahier des charges pour une éventuelle texture de papier).
+- Le composant `.avis` (feuille de papier, tampon, bouton de retour) sert aux
+  salles en travaux et à l'avis de recherche de la 404.
+- La Réserve (`salles/reserve.html`) n'est liée nulle part et porte
+  `noindex`. Ses déclencheurs cachés (5 clics sur le buste, « FREDO » au
+  clavier) arrivent en phase 4 ; en attendant, elle n'est accessible que par
+  son adresse directe.
 - Tous les effets en mouvement sont coupés quand le visiteur a activé
   « Réduire les animations » dans son système.
 - `CLAUDE.md` (cahier des charges) et `COLLECTE.md` (documents de travail) sont

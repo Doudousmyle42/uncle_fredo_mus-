@@ -1,6 +1,6 @@
 // main.js — initialisation commune à toutes les pages :
 // plan du musée (menu mobile), fondu entre les salles, pied de page,
-// apparition au défilement et billet d'entrée du Hall.
+// apparition au défilement, billet d'entrée du Hall et ancres de la page 404.
 
 import { loadData, isPending, isSafeUrl } from "./data.js";
 
@@ -128,6 +128,24 @@ function markCurrentPage() {
     } else {
       link.removeAttribute("aria-current");
     }
+  });
+}
+
+/* --- Ancres internes sous <base> (page 404) -------------------------------- */
+
+/**
+ * Sous une balise <base> (404.html), « #contenu » serait résolu depuis la
+ * racine du site et mènerait au Hall. On rattache ces ancres à la page
+ * affichée. Sans <base>, rien n'est modifié.
+ */
+function anchorFragmentLinksToPage() {
+  if (!document.querySelector("base[href]")) {
+    return;
+  }
+
+  const here = window.location.href.split("#")[0];
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.href = `${here}${link.getAttribute("href")}`;
   });
 }
 
@@ -337,6 +355,7 @@ function initTicket() {
 
 /* --- Initialisation ------------------------------------------------------- */
 
+anchorFragmentLinksToPage();
 initMuseumMap();
 markCurrentPage();
 initPageTransitions();

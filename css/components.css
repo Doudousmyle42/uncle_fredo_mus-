@@ -1,6 +1,6 @@
 /* ==========================================================================
    components.css — bouton, tampon, billet, plan, cartel, filtres,
-   galerie, visionneuse (lightbox), messages d'état
+   galerie, visionneuse (lightbox), messages d'état, avis au public
    ========================================================================== */
 
 /* --- Bouton --------------------------------------------------------------- */
@@ -608,4 +608,73 @@
 .etat--erreur {
   border-color: var(--rouge-cachet);
   border-left-width: 4px;
+}
+
+/* --- Avis au public ---------------------------------------------------------
+   Feuille de papier affichée dans une salle : « salle en cours
+   d'aménagement », avis de recherche de la page 404, etc.
+   Le tampon est posé sur --papier pour que le rouge cachet reste lisible.
+
+   <section class="avis" aria-labelledby="titre-avis">
+     <div class="avis__feuille">
+       <p class="avis__surtitre">Avis au public</p>
+       <h2 class="avis__titre" id="titre-avis">…</h2>
+       <p class="avis__texte">…</p>
+       <p class="tampon avis__tampon">Fermé pour<br>réaménagement</p>
+     </div>
+     <p class="avis__actions"><a class="bouton" href="…">…</a></p>
+   </section>
+   -------------------------------------------------------------------------- */
+
+.avis {
+  max-width: var(--largeur-texte);
+}
+
+.avis__feuille {
+  padding: var(--espace-4) var(--espace-3) var(--espace-3);
+  background-color: var(--papier);
+  border: 1px solid var(--sepia);
+  outline: 1px solid var(--sepia);
+  outline-offset: -0.5rem; /* filet intérieur, façon affiche encadrée */
+  color: var(--encre-presse);
+  box-shadow: 0 1rem 1.5rem var(--encre);
+}
+
+.avis__surtitre {
+  margin-bottom: var(--espace-1);
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--sepia-fonce);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+
+.avis__titre {
+  margin-bottom: var(--espace-2);
+  font-family: var(--police-gravure);
+  font-weight: 400;
+  color: var(--encre-presse);
+}
+
+.avis__texte {
+  font-size: 1em; /* texte courant : 16 px mobile, 18 px desktop */
+}
+
+/* Le tampon porte un vrai message : taille de texte courant, pas de 13 px */
+.avis__tampon {
+  margin: var(--espace-2) 0 0 var(--espace-1);
+  font-size: 1rem;
+}
+
+.avis__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+  margin: var(--espace-4) 0 0;
+}
+
+@media (min-width: 768px) {
+  .avis__feuille {
+    padding: var(--espace-5) var(--espace-5) var(--espace-4);
+  }
 }
