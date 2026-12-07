@@ -4,3 +4,6 @@ COLLECTE.md
 
 # Configuration locale de l outil de prévisualisation
 .claude/
+
+# Graphe de connaissances local (graphify), régénérable
+graphify-out/
