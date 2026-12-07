@@ -34,7 +34,7 @@ npx serve
 ├── favicon.svg
 ├── salles/
 │   ├── legende.html        Salle I — La Légende
-│   ├── presse.html         Salle II — Archives de presse (en travaux)
+│   ├── presse.html         Salle II — Archives de presse
 │   ├── collection.html     Salle III — Collection permanente
 │   ├── cinematheque.html   Salle IV — Cinémathèque (en travaux)
 │   ├── bureau.html         Bureau du conservateur (en travaux)
@@ -42,12 +42,13 @@ npx serve
 ├── css/
 │   ├── base.css            reset, variables (palette, polices), typographie
 │   ├── layout.css          en-tête, plan du musée, pied de page, gabarit de salle
-│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis, frise
+│   ├── components.css      bouton, tampon, billet, cartel, filtres, galerie, visionneuse, avis, frise, coupures
 │   └── effects.css         grain, vignettage, fondus, animations
 ├── js/
 │   ├── main.js             commun à toutes les pages (plan, fondus, pied de page, billet)
 │   ├── data.js             chargement des JSON, chemins d'images, utilitaires
 │   ├── legende.js          frise chronologique de la Salle I
+│   ├── presse.js           coupures de presse et lecture en grand de la Salle II
 │   └── collection.js       filtres par aile, galerie, visionneuse
 ├── data/
 │   ├── legende.json        entrées de la frise
@@ -159,8 +160,40 @@ guillemets doubles, virgule entre deux objets, pas de virgule après le dernier.
 }
 ```
 
-Les noms de journaux sont toujours inventés : ne jamais reprendre un vrai titre
-de presse.
+- **Ordre** : les coupures s'affichent exactement dans l'ordre du fichier
+  (aucun tri : les dates sont du texte). Pour insérer une coupure, placer
+  l'objet à l'endroit voulu du tableau. La « cote » affichée sous chaque
+  coupure (`Cote II-04`) suit cet ordre.
+- `journal` : **toujours un titre inventé** (« Le Petit Fredonien », « L'Écho
+  du Plateau »…). Ne jamais reprendre le nom, la maquette ou le logo d'un vrai
+  titre de presse. La mise en page du site est volontairement générique.
+- `date` : texte libre. Une date de la forme `14 mars 1962` ou `1er octobre
+  1984` est aussi fournie aux machines (`<time datetime="1962-03-14">`).
+  Tant que le champ contient `[À REMPLIR`, la coupure affiche « Date à
+  paraître ».
+- `titre`, `chapeau`, `corps` : le corps est tronqué sur le mur (aperçu de
+  quatre lignes) et lisible en entier dans la vue agrandie, ouverte par un
+  clic sur la coupure (ou Entrée / Espace sur « Agrandir »). Dans cette
+  vue : ← et → passent d'une coupure à l'autre, Échap referme.
+- `image` : voir « Convention d'images » (variantes `-800.webp` et
+  `-1600.webp` dans `assets/img/presse/`). L'image est affichée en noir et
+  blanc légèrement réchauffé, comme un cliché imprimé. Tant que le fichier
+  manque (ou que le champ contient `[À REMPLIR`), une ligne discrète « Cliché
+  non reproduit dans cette édition » la remplace. Pour une coupure sans
+  illustration, mettre `"image": ""`.
+- `alt` : décrire l'image réelle. En attendant, le titre de l'article est
+  utilisé et la console liste les coupures concernées.
+- **Adresse de partage** : chaque coupure a une ancre tirée du **nom de son
+  image** : `"image": "assets/img/presse/1962-soleil.webp"` donne
+  `salles/presse.html#coupure-1962-soleil`. Le lien « Cote » de chaque
+  coupure pointe vers cette adresse ; à l'arrivée, la page défile jusqu'à la
+  coupure et l'encadre. Renommer l'image change donc le lien. Sans image, l'ancre
+  est tirée de la date et du journal (`#coupure-14-mars-1962-la-gazette-de-la-teranga`).
+  Deux coupures de même ancre : la seconde reçoit `-2`.
+- **Inclinaison** : chaque coupure est légèrement penchée (entre -2° et 2°)
+  et reçoit l'une de trois découpes de bords. Les deux sont calculées à partir
+  du titre : elles restent identiques d'une visite à l'autre et ne changent
+  que si le titre change.
 
 ### Un compte ou un contact (`data/liens.json`)
 
@@ -205,7 +238,7 @@ console du navigateur (le titre de l'œuvre sert d'`alt` en attendant).
 
 ## Ajouter une salle
 
-Les salles II, IV, le Bureau et la Réserve existent déjà en version « en
+La salle IV, le Bureau et la Réserve existent déjà en version « en
 travaux » : pour les ouvrir, remplacer le bloc `<section class="avis">` par le
 contenu réel. Pour créer une salle entièrement nouvelle :
 
@@ -230,7 +263,7 @@ contenu réel. Pour créer une salle entièrement nouvelle :
 
 ### Gabarit commenté
 
-Structure identique à une salle « en travaux » (ex. `salles/presse.html`) : seuls
+Structure identique à une salle « en travaux » (ex. `salles/cinematheque.html`) : seuls
 les textes sont remplacés par des indications, le `<svg>` du buste est abrégé
 et des commentaires sont ajoutés. Depuis
 `salles/`, tous les chemins vers la racine commencent par `../`. L'en-tête, le

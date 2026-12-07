@@ -1,6 +1,7 @@
 /* ==========================================================================
    components.css — bouton, tampon, billet, plan, cartel, filtres,
-   galerie, visionneuse (lightbox), messages d'état, avis au public, frise
+   galerie, visionneuse (lightbox), messages d'état, avis au public, frise,
+   coupures de presse et visionneuse de presse
    ========================================================================== */
 
 /* --- Bouton --------------------------------------------------------------- */
@@ -952,4 +953,484 @@ html:has(.frise) {
   .frise__etape:nth-child(even)::before {
     left: calc(var(--frise-pastille) / -2);
   }
+}
+
+/* --- Archives de presse (Salle II) -----------------------------------------
+   Mur de coupures : une colonne sur mobile, deux dès 768 px, trois dès
+   1024 px (à 480 px, deux colonnes feraient moins de 220 px : trop étroit
+   pour un texte de journal en 16 px).
+   Le mur est posé dans une vitrine (--charbon) pour que l'ombre des
+   coupures, couleur --encre, reste visible.
+   La rotation (--coupure-angle, posée par presse.js sur le <li>) et la
+   découpe des bords (clip-path) sont portées par l'<article>. L'ombre est un
+   pseudo-élément flouté du <li>, incliné du même angle : un box-shadow serait
+   rogné par le clip-path, et un filter: drop-shadow sur le <li> serait
+   recalculé à chaque image de l'animation de survol.
+   Maquette volontairement générique (bandeau entre filets, titre gravé,
+   chapeau, corps) : elle n'imite aucun titre de presse réel.
+
+   <ol class="presse" role="list" data-presse>
+     <li class="presse__element">
+       <article class="coupure coupure--bord-2" id="coupure-1962-soleil">
+         <header class="coupure__entete">
+           <p class="coupure__journal">…</p>
+           <p class="coupure__date"><time datetime="1962-03-14">…</time></p>
+         </header>
+         <h2 class="coupure__titre">…</h2>
+         <p class="coupure__chapeau">…</p>
+         <figure class="coupure__figure"><img class="coupure__image"></figure>
+           (ou <p class="coupure__absente"> si l'image manque)
+         <p class="coupure__corps">…</p>
+         <p class="coupure__pied"><a class="coupure__cote">…</a><button class="coupure__agrandir">…</button></p>
+       </article>
+     </li>
+   </ol>
+   -------------------------------------------------------------------------- */
+
+/* Sécurité : les coupures inclinées débordent de quelques pixels dans la
+   marge du conteneur, jamais au-delà de l'écran. */
+.salle--presse {
+  overflow-x: clip;
+}
+
+/* presse.js compense lui-même le décalage quand une image manquante se
+   replie (même principe que la frise de la Salle I). */
+html:has(.presse) {
+  overflow-anchor: none;
+}
+
+.presse {
+  display: grid;
+  gap: var(--espace-5) var(--espace-4);
+  align-items: start;
+  padding: var(--espace-3) var(--espace-2);
+  background-color: var(--charbon);
+  border: var(--filet);
+}
+
+@media (min-width: 480px) {
+  .presse {
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+}
+
+@media (min-width: 768px) {
+  .presse {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
+    padding: var(--espace-4);
+  }
+}
+
+@media (min-width: 1024px) {
+  .presse {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1440px) {
+  .presse {
+    gap: var(--espace-6) var(--espace-5);
+  }
+}
+
+.presse__element {
+  position: relative;
+  isolation: isolate; /* l'ombre (z-index: -1) reste sous la coupure */
+}
+
+/* Ombre portée : statique, floutée une seule fois ; seule sa transformation
+   change au survol (opération peu coûteuse, gérée par le compositeur). */
+.presse__element::before {
+  content: "";
+  position: absolute;
+  inset: 0.6rem 0.3rem -0.6rem;
+  z-index: -1;
+  background-color: var(--encre);
+  filter: blur(0.6rem);
+  transform: rotate(var(--coupure-angle, 0deg));
+  transition: transform 300ms ease;
+}
+
+/* Contour de focus et mise en évidence : portés par le <li>, non rogné */
+.presse__element:has(.coupure__agrandir:focus-visible) {
+  outline: 2px solid var(--or-patine);
+  outline-offset: 0.5rem;
+}
+
+/* Coupure ouverte depuis un lien partagé (#coupure-…) : classe --cible posée
+   par presse.js à l'arrivée, :target ensuite (lien « Cote » de la vignette).
+   Règles séparées : sans :has() (Firefox ESR 115), une liste de sélecteurs
+   contenant :has() serait ignorée en entier, classe JS comprise. */
+.presse__element--cible {
+  outline: 2px solid var(--or-patine);
+  outline-offset: 0.5rem;
+}
+
+.presse__element:has(> .coupure:target) {
+  outline: 2px solid var(--or-patine);
+  outline-offset: 0.5rem;
+}
+
+.presse__element--cible::before,
+.presse__element--cible .coupure {
+  transform: none;
+}
+
+.presse__element:has(> .coupure:target)::before,
+.presse__element:has(> .coupure:target) .coupure {
+  transform: none;
+}
+
+.presse__mention {
+  max-width: var(--largeur-texte);
+  margin: var(--espace-5) 0 0;
+  font-family: var(--police-archive);
+  font-size: 0.875rem;
+  color: var(--ivoire);
+}
+
+/* --- Coupure -------------------------------------------------------------- */
+
+.coupure {
+  /* Profondeur des déchirures ; le padding la dépasse toujours */
+  --coupure-dechirure: 0.45rem;
+
+  position: relative;
+  padding: var(--espace-3) var(--espace-2) var(--espace-2);
+  background-color: var(--papier);
+  color: var(--encre-presse);
+  font-family: var(--police-texte);
+  clip-path: var(--coupure-bord);
+  transform: rotate(var(--coupure-angle, 0deg));
+  transition: transform 300ms ease;
+  scroll-margin-top: var(--espace-2);
+}
+
+/* Survol (souris uniquement : pas d'effet « collant » sur écran tactile) */
+@media (hover: hover) {
+  .presse__element:hover::before {
+    transform: none;
+  }
+
+  .presse__element:hover .coupure {
+    transform: translateY(-0.25rem);
+  }
+
+  .presse__element:hover .coupure__agrandir {
+    background-color: var(--encre-presse);
+    color: var(--papier);
+  }
+}
+
+/* Équivalent clavier : la coupure se redresse quand son bouton a le focus.
+   Règle séparée (:has) pour ne pas invalider les autres sans support. */
+.presse__element:has(.coupure__agrandir:focus-visible)::before,
+.presse__element:has(.coupure__agrandir:focus-visible) .coupure {
+  transform: none;
+}
+
+/* Trois découpes de bords irréguliers : profondeur fixe (rem), positions en
+   pourcentage, pour rester crédibles quelle que soit la hauteur de l'article. */
+.coupure--bord-1 {
+  --coupure-bord: polygon(
+    0 0.2rem, 9% 0, 17% 0.35rem, 28% 0.1rem, 41% 0.4rem, 55% 0, 67% 0.3rem, 80% 0.05rem, 91% 0.35rem, 100% 0.1rem,
+    calc(100% - 0.15rem) 18%, 100% 37%, calc(100% - 0.3rem) 58%, 100% 79%, calc(100% - 0.1rem) 100%,
+    88% calc(100% - 0.35rem), 74% 100%, 61% calc(100% - 0.25rem), 47% calc(100% - 0.05rem), 33% calc(100% - 0.4rem), 20% 100%, 8% calc(100% - 0.3rem), 0 100%,
+    0.2rem 80%, 0 61%, 0.3rem 40%, 0.05rem 21%
+  );
+}
+
+.coupure--bord-2 {
+  --coupure-bord: polygon(
+    0 0.35rem, 12% 0.05rem, 23% 0.3rem, 35% 0, 46% 0.45rem, 58% 0.1rem, 70% 0.35rem, 83% 0, 100% 0.25rem,
+    calc(100% - 0.25rem) 22%, 100% 44%, calc(100% - 0.1rem) 66%, calc(100% - 0.35rem) 85%, 100% calc(100% - 0.1rem),
+    85% 100%, 72% calc(100% - 0.4rem), 59% calc(100% - 0.1rem), 44% 100%, 30% calc(100% - 0.3rem), 15% calc(100% - 0.05rem), 0 calc(100% - 0.35rem),
+    0.1rem 76%, 0.35rem 55%, 0 34%, 0.2rem 14%
+  );
+}
+
+.coupure--bord-3 {
+  --coupure-bord: polygon(
+    0.1rem 0, 14% 0.3rem, 26% 0.05rem, 38% 0.35rem, 51% 0.15rem, 63% 0.45rem, 77% 0, 89% 0.3rem, 100% 0,
+    calc(100% - 0.3rem) 16%, calc(100% - 0.05rem) 35%, 100% 54%, calc(100% - 0.25rem) 74%, calc(100% - 0.05rem) 92%, calc(100% - 0.2rem) 100%,
+    90% calc(100% - 0.2rem), 77% 100%, 64% calc(100% - 0.4rem), 50% calc(100% - 0.1rem), 37% 100%, 24% calc(100% - 0.35rem), 11% calc(100% - 0.05rem), 0 100%,
+    0.3rem 84%, 0 66%, 0.15rem 47%, 0.4rem 28%, 0 10%
+  );
+}
+
+/* Bandeau : nom du journal entre un double filet et un filet simple */
+.coupure__entete {
+  margin-bottom: var(--espace-2);
+  padding-top: 0.35rem;
+  border-top: 3px double var(--encre-presse);
+  text-align: center;
+}
+
+.coupure__journal {
+  margin: 0;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--encre-presse);
+  font-family: var(--police-gravure-sc);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+.coupure__date {
+  margin: 0;
+  padding-block: 0.2rem;
+  border-bottom: 1px solid var(--encre-presse);
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  color: var(--sepia-fonce); /* ≈ 6,6:1 sur --papier */
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.coupure__titre {
+  margin-bottom: var(--espace-1);
+  font-family: var(--police-gravure);
+  font-weight: 400;
+  font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);
+  line-height: 1.15;
+  color: var(--encre-presse);
+  text-align: center;
+  /* Sécurité pour un futur titre très long : césure si le navigateur la
+     connaît, sinon coupure du mot plutôt qu'un débordement du papier */
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* Trois colonnes étroites (≈ 230 px de texte à 1024 px) : titre réduit pour
+   que « THIÉBOUDIENNE » tienne sur une ligne sans être coupé */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .coupure__titre {
+    font-size: 1.3125rem;
+  }
+}
+
+.coupure--agrandie .coupure__titre {
+  hyphens: manual;
+}
+
+/* Filet court sous le titre, comme un séparateur de typographe */
+.coupure__titre::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  margin: var(--espace-1) auto 0;
+  border-top: 1px solid var(--encre-presse);
+}
+
+.coupure__chapeau {
+  margin-bottom: var(--espace-2);
+  font-style: italic;
+  font-size: 1em; /* 16 px mobile, 18 px desktop */
+  line-height: 1.45;
+  text-align: center;
+}
+
+.coupure__figure {
+  margin-bottom: var(--espace-2);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background-color: var(--sepia-fonce);
+  border: 1px solid var(--encre-presse);
+}
+
+/* Rendu de cliché imprimé : noir et blanc légèrement réchauffé */
+.coupure__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) sepia(0.25) contrast(1.05);
+}
+
+/* Remplaçant compact, sur papier : une ligne d'archive */
+.coupure__absente {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 var(--espace-2);
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--sepia-fonce);
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--encre-presse);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.coupure__absente-icone {
+  flex-shrink: 0;
+  width: 2rem;
+  color: var(--sepia-fonce);
+}
+
+/* Corps : aperçu tronqué sur le mur (texte intégral dans la visionneuse,
+   et toujours présent dans le DOM pour les lecteurs d'écran). */
+.coupure__corps {
+  display: -webkit-box;
+  margin-bottom: var(--espace-2);
+  overflow: hidden;
+  font-size: 1em; /* 16 px mobile, 18 px desktop */
+  line-height: 1.6;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.coupure__pied {
+  display: flex;
+  flex-wrap: wrap; /* le bouton passe à la ligne plutôt que de se couper */
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espace-1);
+  margin: 0;
+  padding-top: var(--espace-1);
+  border-top: 1px solid var(--encre-presse);
+  font-family: var(--police-archive);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Au-dessus du bouton étiré : la cote reste un vrai lien cliquable */
+.coupure__cote {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--encre-presse);
+}
+
+@media (hover: hover) {
+  .coupure__cote:hover {
+    color: var(--rouge-cachet);
+  }
+}
+
+.coupure__agrandir {
+  min-height: 2.75rem;
+  padding: 0 var(--espace-2);
+  white-space: nowrap;
+  background: none;
+  border: 1px solid var(--encre-presse);
+  color: var(--encre-presse);
+  font-family: var(--police-archive);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Toute la coupure est cliquable (motif « lien étiré ») */
+.coupure__agrandir::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Sur le papier, l'or patiné est trop pâle : contour couleur encre. Le <li>
+   porte en plus un contour --or-patine, visible sur le fond sombre. */
+.coupure :focus-visible {
+  outline-color: var(--encre-presse);
+  outline-offset: 2px;
+}
+
+@media (min-width: 480px) {
+  .coupure {
+    padding: var(--espace-4) var(--espace-3) var(--espace-3);
+  }
+}
+
+/* --- Coupure agrandie (visionneuse) ---------------------------------------
+   Droite, texte intégral, lettrine ; deux colonnes de corps dès 768 px.
+   -------------------------------------------------------------------------- */
+
+.coupure--agrandie {
+  max-width: 46rem;
+  margin-inline: auto;
+  transform: none;
+  transition: none;
+}
+
+.coupure--agrandie .coupure__journal {
+  font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+}
+
+.coupure--agrandie .coupure__titre {
+  font-size: clamp(1.625rem, 1.3rem + 1.6vw, 2.5rem);
+}
+
+.coupure--agrandie .coupure__chapeau {
+  font-size: 1.125em;
+}
+
+.coupure--agrandie .coupure__corps {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+
+/* Lettrine générique de typographe */
+.coupure--agrandie .coupure__corps::first-letter {
+  float: left;
+  margin: 0.1em 0.12em 0 0;
+  font-family: var(--police-gravure);
+  font-size: 3.4em;
+  line-height: 0.8;
+}
+
+/* Corps commençant par une ponctuation (guillemet, tiret) : la lettrine
+   tomberait sur le signe ; presse.js pose alors ce modificateur. */
+.coupure--agrandie .coupure__corps--sans-lettrine::first-letter {
+  float: none;
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.coupure__tampon {
+  display: block;
+  width: fit-content;
+  margin: var(--espace-3) 0 var(--espace-1) auto;
+  font-size: 0.875rem;
+  transform: rotate(-4deg);
+}
+
+@media (min-width: 768px) {
+  .coupure--agrandie {
+    padding: var(--espace-5) var(--espace-5) var(--espace-4);
+  }
+
+  .coupure--agrandie .coupure__corps {
+    column-count: 2;
+    column-gap: var(--espace-4);
+    column-rule: 1px solid var(--encre-presse);
+  }
+}
+
+/* --- Visionneuse de presse --------------------------------------------------
+   Reprend .visionneuse (Collection) ; seule la zone centrale change : une
+   zone de lecture qui défile quand la coupure dépasse l'écran.
+   -------------------------------------------------------------------------- */
+
+.visionneuse__lecture {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* Marge pour le contour de focus de la zone et l'ombre de la coupure */
+  padding: var(--espace-1);
+}
+
+.visionneuse__lecture:focus-visible {
+  outline-offset: -2px;
 }

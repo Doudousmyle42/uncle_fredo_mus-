@@ -340,6 +340,11 @@ function initLightbox() {
   dialog.querySelector("[data-visionneuse-fermer]").addEventListener("click", () => dialog.close());
 
   dialog.addEventListener("keydown", (event) => {
+    // Alt+← / Alt+→ (historique du navigateur) et raccourcis : non interceptés
+    if (event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
     if (event.key === "ArrowLeft") {
       stepLightbox(-1);
     } else if (event.key === "ArrowRight") {

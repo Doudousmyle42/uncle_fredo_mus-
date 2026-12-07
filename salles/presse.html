@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../css/effects.css">
 
   <script type="module" src="../js/main.js"></script>
-  <!-- [À REMPLIR : module de la salle, ex. ../js/presse.js (phase 3)] -->
+  <script type="module" src="../js/presse.js"></script>
 </head>
 <body class="page page--presse">
   <a class="lien-evitement" href="#contenu">Aller au contenu</a>
@@ -81,23 +81,44 @@
         Les coupures réunies ici proviennent de journaux d'époque, conservés sous verre.
         Le conservateur en garantit l'authenticité, en l'absence de quiconque pour la contester.
       </p>
+      <p>
+        Elles sont présentées dans l'ordre de leur parution. Chaque coupure peut être
+        consultée en grand format : il vous suffit de la sélectionner. Le papier ancien
+        est fragile ; la consultation, elle, reste illimitée.
+      </p>
     </header>
 
-    <section class="avis" aria-labelledby="titre-avis">
-      <div class="avis__feuille">
-        <p class="avis__surtitre">Avis au public</p>
-        <h2 class="avis__titre" id="titre-avis">Salle en cours d'aménagement</h2>
-        <p class="avis__texte">
-          Les coupures sont en cours de restauration. Le papier ancien exige de la patience,
-          et le conservateur en a.
-        </p>
-        <p class="tampon avis__tampon">Fermé pour<br>réaménagement</p>
-      </div>
-      <p class="avis__actions">
-        <a class="bouton" href="../index.html#titre-plan">Retour au plan du musée</a>
+    <ol class="presse" role="list" aria-label="Coupures de presse" data-presse>
+      <li class="etat">Le conservateur dépose les coupures sous verre…</li>
+    </ol>
+
+    <p class="presse__mention">
+      Avertissement du conservateur : les journaux exposés dans cette salle sont des
+      titres fictifs. Toute ressemblance avec une publication existante serait fortuite.
+    </p>
+
+    <aside class="salle__appel" aria-labelledby="titre-suite">
+      <h2 id="titre-suite">Poursuivre la visite</h2>
+      <p>
+        Les clichés dont la presse a rendu compte sont exposés dans la salle suivante,
+        classés par aile. Le conservateur en a vérifié l'attribution.
       </p>
-    </section>
+      <a class="bouton" href="collection.html">Salle III — Collection permanente</a>
+    </aside>
   </main>
+
+  <dialog class="visionneuse visionneuse--presse" aria-label="Lecture des archives de presse" data-visionneuse>
+    <div class="visionneuse__barre">
+      <button class="visionneuse__bouton" type="button" autofocus data-visionneuse-fermer>Fermer</button>
+    </div>
+    <div class="visionneuse__lecture" role="region" aria-label="Coupure en grand format" tabindex="0" data-visionneuse-lecture></div>
+    <div class="visionneuse__commandes">
+      <button class="visionneuse__bouton" type="button" aria-label="Coupure précédente" data-visionneuse-precedent>←</button>
+      <span aria-hidden="true" data-visionneuse-position>1 / 1</span>
+      <button class="visionneuse__bouton" type="button" aria-label="Coupure suivante" data-visionneuse-suivant>→</button>
+    </div>
+    <p class="visuellement-cache" aria-live="polite" data-visionneuse-annonce></p>
+  </dialog>
 
   <footer class="pied">
     <div class="conteneur pied__grille">
